@@ -87,6 +87,11 @@ SELECT r.dataset, r.model, AVG(s.fit_wall_s), AVG(s.peak_mem_fit_mb)
 FROM model_runs r JOIN resources s USING(run_id) GROUP BY 1, 2;
 ```
 
+## 학과 서버 · 결과 공유
+
+- 서버 사용 규칙(공용 계정): [docs/TEAM_SERVER.md](docs/TEAM_SERVER.md)
+- 실험 결과: [results 브랜치의 reports/](https://github.com/jmk0925/p-/tree/results/reports) (서버에서 `scripts/publish_results.sh <실험이름>`으로 올림)
+
 ## 노트북 (저장소 기존 파일)
 
 - `01_SPT_Baseline.ipynb`: SPT 기준 실험 (Colab)
