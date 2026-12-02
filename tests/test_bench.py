@@ -169,3 +169,22 @@ def test_same_mask_across_models(tmp_path):
     robust, mask_check, _ = robustness_frames(db)
     assert (mask_check.n_models == 2).all() and (mask_check.n_unique_masks == 1).all()
     assert set(robust.scenario) == {"cell:0.1", "cell:0.3", "mnar:0.1", "informative:0.25"}
+
+
+@pytest.mark.parametrize("cls", ["aspt.spt:CART", "aspt.spt:SPT", "aspt.spt:AdaptiveSPT", "aspt.spt:SelectiveSPT"])
+def test_team_model_contract(cls):
+    check_model_contract(cls)
+
+
+def test_team_cart_matches_sklearn_gini():
+    """자체 CART(Gini)가 같은 조건의 sklearn CART 와 거의 같게 동작하는지."""
+    from sklearn.tree import DecisionTreeClassifier
+
+    from aspt.spt import CART
+
+    ds = load_dataset("hydraulic")
+    tr, te = get_folds(ds, "stratified", 5, 42)[0]
+    X, y = ds.X.to_numpy(), ds.y
+    ours = CART(max_depth=5, min_samples_leaf=2, random_state=0).fit(X[tr], y[tr]).predict(X[te])
+    ref = DecisionTreeClassifier(max_depth=5, min_samples_leaf=2, random_state=0).fit(X[tr], y[tr]).predict(X[te])
+    assert (ours == ref).mean() > 0.97

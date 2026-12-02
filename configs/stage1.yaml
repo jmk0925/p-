@@ -6,23 +6,24 @@ experiment:
 datasets: [wine_quality, breast_cancer, secom]
 
 models:
-  # --- 자체 구현체: 팀원 2 구현이 들어오면 주석 해제 (python -m aspt_bench check-model 로 먼저 점검)
-  # - name: cart
-  #   class: aspt.cart:CART
-  #   params: {max_depth: 5, min_samples_leaf: 5}
-  #   param_grid: {max_depth: [3, 5, 8], min_samples_leaf: [2, 5, 10]}
-  # - name: spt
-  #   class: aspt.spt:SPT
-  #   params: {max_depth: 5, min_samples_leaf: 5, p: 0.2}
-  #   param_grid: {max_depth: [3, 5, 8], min_samples_leaf: [2, 5, 10], p: [0.1, 0.2, 0.3]}
-  # - name: adaptive_spt
-  #   class: aspt.spt:AdaptiveSPT
-  #   params: {max_depth: 5, min_samples_leaf: 5, p_max: 0.2}
-  #   param_grid: {max_depth: [3, 5, 8], min_samples_leaf: [2, 5, 10], p_max: [0.1, 0.2, 0.3]}
-  # - name: selective_spt
-  #   class: aspt.spt:SelectiveSPT
-  #   params: {max_depth: 5, min_samples_leaf: 5, p: 0.2, alpha: 0.8}
-  # - name: combined_spt
+  # --- 자체 구현체 (src/aspt/spt.py, 02_SPT_Baseline.ipynb 에서 추출. 분할 기준 Gini)
+  - name: cart
+    class: aspt.spt:CART
+    params: {max_depth: 5, min_samples_leaf: 5}
+    param_grid: {max_depth: [3, 5, 8], min_samples_leaf: [2, 5, 10]}
+  - name: spt
+    class: aspt.spt:SPT
+    params: {max_depth: 5, min_samples_leaf: 5, p: 0.2}
+    param_grid: {max_depth: [3, 5, 8], min_samples_leaf: [2, 5, 10], p: [0.1, 0.2, 0.3]}
+  - name: adaptive_spt
+    class: aspt.spt:AdaptiveSPT
+    params: {max_depth: 5, min_samples_leaf: 5, p_max: 0.3}
+    param_grid: {max_depth: [3, 5, 8], min_samples_leaf: [2, 5, 10], p_max: [0.1, 0.2, 0.3]}
+  - name: selective_spt
+    class: aspt.spt:SelectiveSPT
+    params: {max_depth: 5, min_samples_leaf: 5, p: 0.2, alpha: 0.8}
+    param_grid: {max_depth: [3, 5, 8], min_samples_leaf: [2, 5, 10], p: [0.1, 0.2, 0.3]}
+  # - name: combined_spt           # 아직 구현 전
   #   class: aspt.spt:CombinedSPT
   #   params: {max_depth: 5, min_samples_leaf: 5, p_max: 0.2, alpha: 0.8}
 
@@ -30,6 +31,10 @@ models:
   - name: sk_cart
     class: sk_cart
     params: {max_depth: 5, min_samples_leaf: 5}
+    param_grid: {max_depth: [3, 5, 8], min_samples_leaf: [2, 5, 10]}
+  - name: sk_cart_gini             # 자체 CART 와 같은 Gini 기준 (구현 검증용)
+    class: sk_cart
+    params: {max_depth: 5, min_samples_leaf: 5, criterion: gini}
     param_grid: {max_depth: [3, 5, 8], min_samples_leaf: [2, 5, 10]}
   - name: sk_rf
     class: sk_rf
