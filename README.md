@@ -86,3 +86,8 @@ WHERE r.dataset='secom' AND m.split='test' AND m.scenario='clean' AND m.metric='
 SELECT r.dataset, r.model, AVG(s.fit_wall_s), AVG(s.peak_mem_fit_mb)
 FROM model_runs r JOIN resources s USING(run_id) GROUP BY 1, 2;
 ```
+
+## 노트북 (저장소 기존 파일)
+
+- `01_SPT_Baseline.ipynb`: SPT 기준 실험 (Colab)
+- `노드_분석.ipynb`: 노드 분석 (Colab)
