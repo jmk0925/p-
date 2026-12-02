@@ -1,0 +1,22 @@
+# 환경 동작 확인용 (1~2분). 모든 기능(HP 탐색, 결손, 불균형, 자원 측정)을 한 번씩 거친다.
+experiment:
+  name: smoke
+  db: results/smoke.sqlite
+datasets: [wine_quality, breast_cancer, secom, steel, hydraulic]
+models:
+  - name: majority
+    class: majority
+  - name: sk_cart
+    class: sk_cart
+    params: {max_depth: 5, min_samples_leaf: 5}
+    param_grid: {max_depth: [3, 5, 8]}
+validation:
+  strategy: stratified
+  folds: 3
+  seeds: [42]
+preprocessing:
+  impute: median
+imbalance: [null, 0.02]
+robustness:
+  - {mode: cell, rate: 0.1}
+  - {mode: group, groups: [PS1, PS2]}   # feature_groups 있는 hydraulic 에만 적용

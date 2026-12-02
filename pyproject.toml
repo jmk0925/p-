@@ -1,0 +1,20 @@
+[project]
+name = "aspt-bench"
+version = "0.1.0"
+description = "Adaptive SPS 연구용 공통 데이터 전처리·평가 환경"
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.24", "pandas>=2.0", "scikit-learn>=1.3", "scipy>=1.10", "pyyaml>=6", "pyarrow>=12", "tabulate>=0.9"]
+
+[project.optional-dependencies]
+dev = ["pytest>=7"]
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

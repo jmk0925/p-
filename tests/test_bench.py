@@ -1,0 +1,171 @@
+import numpy as np
+import pandas as pd
+import pytest
+
+from aspt_bench import Preprocessor, compute_metrics, get_folds, load_dataset
+from aspt_bench.datasets import PLAN_DATASETS
+from aspt_bench.missing import inject_missing
+from aspt_bench.models import check_model_contract
+from aspt_bench.runner import run_experiment
+from aspt_bench.splits import subsample_minority
+
+EXPECTED_N = {"secom": 1567, "wine_quality": 6497, "steel": 1941, "seismic_bumps": 2584, "hydraulic": 2205,
+              "breast_cancer": 569, "ionosphere": 351, "sonar": 208, "qsar_biodeg": 1055,
+              "diabetic_retinopathy": 1151}
+POSITIVE_IS_MAJORITY = {"diabetic_retinopathy"}  # 질환(DR) 클래스가 52.7% 로 근소한 다수
+
+
+@pytest.mark.parametrize("name", PLAN_DATASETS)
+def test_dataset_shapes(name):
+    ds = load_dataset(name)
+    assert ds.n_samples == EXPECTED_N[name]
+    assert ds.y.min() == 0 and ds.y.max() == ds.n_classes - 1
+    assert all(np.issubdtype(t, np.number) for t in ds.X.dtypes)
+    if ds.task == "binary":
+        assert ds.positive_class == 1
+        if name not in POSITIVE_IS_MAJORITY:
+            assert (ds.y == 1).sum() <= (ds.y == 0).sum(), "양성은 소수/불량 클래스여야 함"
+
+
+def test_no_label_leak():
+    assert "quality" not in load_dataset("wine_quality").X.columns
+    assert "class" not in load_dataset("seismic_bumps").X.columns
+    assert "Class" not in load_dataset("diabetic_retinopathy").X.columns
+
+
+def test_seismic_encoding_and_groups():
+    ds = load_dataset("seismic_bumps")
+    assert set(ds.X["seismic"].unique()) <= {0, 1, 2, 3} and set(ds.X["shift"].unique()) == {0, 1}
+    grouped = sum(ds.feature_groups.values(), [])
+    assert len(grouped) == len(set(grouped)) and set(grouped) <= set(ds.X.columns)
+
+
+def test_preprocessor_uses_train_only():
+    tr = pd.DataFrame({"a": [1.0, 2.0, np.nan, 4.0], "b": [5.0, 5.0, 5.0, 5.0], "c": [np.nan] * 4})
+    te = pd.DataFrame({"a": [np.nan, 100.0], "b": [1.0, 2.0], "c": [1.0, 2.0]})
+    pp = Preprocessor().fit(tr)
+    assert pp.columns_ == ["a"]  # b 상수, c 전부 결측 → 학습 기준으로 제거
+    out = pp.transform(te)
+    assert out[0, 0] == 2.0  # 학습 중앙값, 시험값(100)과 무관
+
+
+def test_folds_cached_and_disjoint(tmp_path, monkeypatch):
+    import aspt_bench.splits as sp
+
+    monkeypatch.setattr(sp, "SPLIT_DIR", tmp_path)
+    ds = load_dataset("diabetic_retinopathy")
+    f1 = get_folds(ds, "stratified", 5, 42)
+    f2 = get_folds(ds, "stratified", 5, 42)
+    assert all(np.array_equal(a[1], b[1]) for a, b in zip(f1, f2))
+    allte = np.concatenate([te for _, te in f1])
+    assert np.array_equal(np.sort(allte), np.arange(ds.n_samples))
+    assert not np.array_equal(get_folds(ds, "stratified", 5, 123)[0][1], f1[0][1])
+
+
+def test_missing_mask_deterministic_and_observed_only():
+    ds = load_dataset("secom")
+    X = ds.X.iloc[:200]
+    a, _ = inject_missing(X, {"mode": "cell", "rate": 0.1}, seed=1, fold=0)
+    b, _ = inject_missing(X, {"mode": "cell", "rate": 0.1}, seed=1, fold=0)
+    assert a.isna().equals(b.isna())
+    assert (X.isna() <= a.isna()).all().all()  # 원본 결측 유지
+    added = a.isna().to_numpy().sum() - X.isna().to_numpy().sum()
+    assert abs(added / X.notna().to_numpy().sum() - 0.1) < 0.01
+
+
+def test_group_missing_hydraulic():
+    ds = load_dataset("hydraulic")
+    Xm, info = inject_missing(ds.X.iloc[:50], {"mode": "group", "groups": ["PS1"]}, 0, 0, ds.feature_groups)
+    assert Xm[ds.feature_groups["PS1"]].isna().all().all()
+    assert Xm.drop(columns=ds.feature_groups["PS1"]).notna().all().all()
+
+
+def test_subsample_minority():
+    y = np.array([0] * 900 + [1] * 100)
+    idx = subsample_minority(np.arange(1000), y, 1, 0.02, seed=0)
+    assert (y[idx] == 0).sum() == 900
+    assert abs((y[idx] == 1).mean() - 0.02) < 0.005
+
+
+def test_metrics_binary():
+    y = np.array([0, 0, 0, 1, 1])
+    p = np.array([0, 1, 0, 1, 0])
+    m = compute_metrics(y, p, None, 2, 1)
+    assert (m["tp"], m["fn"], m["fp"], m["tn"]) == (1, 1, 1, 2)
+    assert m["fnr"] == 0.5 and m["recall"] == 0.5 and m["fpr"] == pytest.approx(1 / 3)
+
+
+@pytest.mark.parametrize("cls", ["majority", "sk_cart", "sk_rf"])
+def test_builtin_contract(cls):
+    check_model_contract(cls)
+
+
+def test_runner_end_to_end(tmp_path):
+    cfg = tmp_path / "c.yaml"
+    cfg.write_text(
+        "experiment: {name: t}\n"
+        "datasets: [qsar_biodeg]\n"
+        "models:\n  - {name: cart, class: sk_cart, params: {max_depth: 3}, param_grid: {max_depth: [2, 3]}}\n"
+        "validation: {folds: 2, seeds: [0]}\n"
+        "robustness: [{mode: cell, rate: 0.1}]\n"
+    )
+    db = run_experiment(cfg, tmp_path / "r.sqlite", quiet=True)
+    import sqlite3
+
+    con = sqlite3.connect(db)
+    assert con.execute("SELECT count(*) FROM model_runs WHERE status='done'").fetchone()[0] == 2
+    assert con.execute("SELECT count(DISTINCT split) FROM metrics").fetchone()[0] == 3  # train/val/test
+    assert con.execute("SELECT count(*) FROM error_logs").fetchone()[0] == 0
+
+
+from aspt_bench.missing import MODES, build_test_scenarios, expand_scenarios
+
+
+def test_all_modes_observed_only_and_deterministic():
+    ds = load_dataset("secom")
+    folds = get_folds(ds, "stratified", 5, 42)
+    tr, te = folds[0]
+    specs = [{"mode": m, "rate": 0.1} for m in MODES if m != "group"]
+    a = build_test_scenarios(ds, specs, tr, te, 42, 0)
+    b = build_test_scenarios(ds, specs, tr, te, 42, 0)
+    X = ds.X.iloc[te]
+    for (na, Xa, ia), (_, Xb, ib) in zip(a, b):
+        assert ia["mask_hash"] == ib["mask_hash"], na
+        assert (X.isna() <= Xa.isna()).all().all(), na  # 원본 결측 유지
+        assert ia["injected_cells"] > 0, na
+
+
+def test_expand_group_each_and_skip():
+    hyd, sec = load_dataset("hydraulic"), load_dataset("secom")
+    assert len(expand_scenarios([{"mode": "group", "each": True}], hyd)) == 17
+    assert expand_scenarios([{"mode": "group", "rate": 0.1}], sec) == []
+    assert expand_scenarios([{"mode": "group", "groups": ["PS1"]}], load_dataset("seismic_bumps")) == []
+    assert len(expand_scenarios([{"mode": "cell", "rates": [0.1, 0.2]}], sec)) == 2
+
+
+def test_block_is_contiguous_in_time():
+    ds = load_dataset("hydraulic")
+    tr, te = get_folds(ds, "stratified", 5, 42)[0]
+    [(_, Xm, info)] = build_test_scenarios(ds, [{"mode": "block", "rate": 0.2, "col_frac": 0.5}], tr, te, 42, 0)
+    rows = np.flatnonzero(Xm.isna().any(axis=1).to_numpy())
+    ranks = np.sort(te[rows])  # hydraulic 은 행 순서 = 사이클 순서
+    pos = np.searchsorted(np.sort(te), ranks)
+    assert pos.max() - pos.min() + 1 == len(rows)
+
+
+def test_same_mask_across_models(tmp_path):
+    cfg = tmp_path / "c.yaml"
+    cfg.write_text(
+        "experiment: {name: m}\n"
+        "datasets: [qsar_biodeg]\n"
+        "models:\n  - {name: a, class: sk_cart}\n  - {name: b, class: sk_cart, preprocessing: {impute: none}}\n"
+        "validation: {folds: 2, seeds: [0]}\n"
+        "robustness: [{mode: cell, rates: [0.1, 0.3]}, {mode: mnar, rate: 0.1}, {mode: informative, rate: 0.25}]\n"
+        "monitoring: {peak_memory: false}\n"
+    )
+    db = run_experiment(cfg, tmp_path / "r.sqlite", quiet=True)
+    from aspt_bench.report import robustness_frames
+
+    robust, mask_check, _ = robustness_frames(db)
+    assert (mask_check.n_models == 2).all() and (mask_check.n_unique_masks == 1).all()
+    assert set(robust.scenario) == {"cell:0.1", "cell:0.3", "mnar:0.1", "informative:0.25"}

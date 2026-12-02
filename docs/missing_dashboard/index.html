@@ -1,0 +1,480 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<style>
+.md-wrap { display: grid; gap: var(--cds-gap-xl); }
+.md-head { display: grid; gap: var(--cds-gap-sm); }
+.md-eyebrow { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); letter-spacing: .04em; }
+.md-head h1 { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; }
+.md-take { margin: 0; max-width: 72ch; font-size: var(--cds-font-size-body); }
+.md-take b { font-weight: var(--cds-font-weight-medium); }
+.md-controls { display: flex; flex-wrap: wrap; gap: var(--cds-gap-md); align-items: end; }
+.md-controls label { display: grid; gap: 4px; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.md-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: var(--cds-gap-md); }
+.md-card, .md-panel { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); min-width: 0; }
+.md-card { display: grid; gap: 2px; align-content: start; }
+.md-k { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.md-v { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); font-variant-numeric: tabular-nums; line-height: 1.2; }
+.md-s { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.md-sec { display: grid; gap: var(--cds-gap-sm); }
+.md-sec h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0; }
+.md-sec > p { color: var(--color-fg-muted); margin: 0; max-width: 72ch; }
+.md-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--cds-gap-md); }
+.md-panel { display: grid; gap: 4px; align-content: start; }
+.md-panel h3 { font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); margin: 0; }
+.md-cap { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 0; }
+.md-chart { position: relative; min-height: 200px; }
+.md-chart-tall { position: relative; min-height: 320px; }
+.md-chart svg { display: block; overflow: visible; }
+.md-chart text, .md-chart-tall text { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); font-family: var(--font-anthropic-sans); }
+.md-chart .domain, .md-chart-tall .domain { stroke: var(--cds-chart-axis); }
+.md-chart .tick line, .md-chart-tall .tick line { stroke: var(--cds-chart-grid); }
+.md-empty { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); margin: var(--cds-gap-lg) 0; }
+.md-legend { display: flex; flex-wrap: wrap; gap: var(--cds-gap-md); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.md-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.md-legend i { width: 14px; height: 3px; border-radius: 2px; display: inline-block; }
+.md-tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: 6px 8px; font-size: var(--cds-font-size-caption); color: var(--color-fg); white-space: nowrap; z-index: 5; }
+.md-tip small { color: var(--cds-text-secondary); display: block; }
+.md-table-wrap { overflow-x: auto; border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); }
+.md-table { border-collapse: collapse; width: 100%; font-size: var(--cds-font-size-caption); }
+.md-table th, .md-table td { padding: 6px 10px; border-bottom: 1px solid var(--color-border-line); text-align: left; white-space: nowrap; }
+.md-table th { color: var(--color-fg-muted); font-weight: var(--cds-font-weight-medium); background: var(--color-panel); }
+.md-table td.n, .md-table th.n { text-align: right; font-variant-numeric: tabular-nums; }
+.md-ok { color: var(--color-ok); }
+.md-bad { color: var(--color-bad); }
+.md-defs { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--cds-gap-md); }
+.md-def { border-top: 1px solid var(--color-border-line); padding-top: var(--cds-pad-sm); display: grid; gap: 2px; }
+.md-def b { font-weight: var(--cds-font-weight-medium); }
+.md-def code, .md-sec code { font-size: .92em; }
+.md-def span { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+.md-flow { display: grid; gap: var(--cds-gap-sm); grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+.md-flow div { border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-md); display: grid; gap: 2px; }
+.md-flow div span { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+.md-pre { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-md); overflow-x: auto; font-size: var(--cds-font-size-caption); margin: 0; }
+</style>
+
+<div class="md-wrap">
+  <header class="md-head" id="top">
+    <div class="md-eyebrow">Adaptive SPS · Experiment 5 · 모의 결손 환경</div>
+    <h1>모의 결손 대시보드</h1>
+    <p class="md-take" id="takeaway"><b data-draw="take-ds">—</b>에서 <span data-draw="take-metric">—</span>을 가장 크게 악화시킨 결손은 <b data-draw="take-scen">—</b>입니다. 이때 <span data-draw="take-model">—</span>의 변화량은 <b data-draw="take-delta">—</b>입니다.</p>
+  </header>
+
+  <div class="md-controls" id="controls">
+    <label for="md-ds">데이터셋
+      <select class="dash-select" id="md-ds" data-md-control="ds">
+        <option value="secom">SECOM · 반도체 공정</option>
+        <option value="wine_quality">Wine Quality · 품질 불량</option>
+        <option value="seismic_bumps">Seismic Bumps · 탄광 진동 위험</option>
+        <option value="hydraulic">Hydraulic · 유압 밸브</option>
+        <option value="steel">Steel Plates · 결함 7종</option>
+      </select>
+    </label>
+    <label for="md-metric">지표
+      <select class="dash-select" id="md-metric" data-md-control="metric">
+        <option value="macro_f1">Macro-F1</option>
+        <option value="fnr">FNR (불량 미탐지율)</option>
+        <option value="recall">불량 Recall</option>
+        <option value="pr_auc">PR-AUC</option>
+      </select>
+    </label>
+  </div>
+
+  <div class="md-cards" id="kpis">
+    <div class="md-card" id="kpi-mask-card">
+      <div class="md-k">모델 간 결손 마스크 일치</div>
+      <div class="md-v dash-skeleton" data-draw="kpi-mask">—</div>
+      <div class="md-s">(seed, fold, 시나리오) 조합마다 모든 모델이 같은 셀을 잃었는지 해시로 검증</div>
+    </div>
+    <div class="md-card" id="kpi-robust-card">
+      <div class="md-k">가장 강건한 모델 · 평균 변화량</div>
+      <div class="md-v dash-skeleton" data-draw="kpi-robust-v">—</div>
+      <div class="md-s" data-draw="kpi-robust">—</div>
+    </div>
+    <div class="md-card" id="kpi-worst-card">
+      <div class="md-k">최악의 결손 · 변화량</div>
+      <div class="md-v dash-skeleton" data-draw="kpi-worst">—</div>
+      <div class="md-s" data-draw="kpi-worst-sub">—</div>
+    </div>
+  </div>
+
+  <section class="md-sec" id="modes">
+    <h2>결손 유형별 성능 변화</h2>
+    <p>가로축 0은 결손이 없는 상태(clean)입니다. 모든 패널이 같은 세로축을 써서 유형끼리 바로 비교할 수 있습니다. 값은 fold와 seed의 평균입니다.</p>
+    <div class="md-legend" data-draw="legend"></div>
+    <div class="md-grid">
+      <div class="md-panel" id="mode-cell"><h3>무작위 셀 누락</h3><p class="md-cap">통신 오류처럼 관측값이 무작위로 빠짐 · 가로축은 누락 셀 비율</p><div class="md-chart" data-draw="modechart" data-mode="cell" data-source="robust"></div></div>
+      <div class="md-panel" id="mode-column"><h3>변수 단절</h3><p class="md-cap">일부 센서가 시험 기간 내내 끊김 · 가로축은 끊긴 변수 비율</p><div class="md-chart" data-draw="modechart" data-mode="column" data-source="robust"></div></div>
+      <div class="md-panel" id="mode-block"><h3>시간 구간 장애</h3><p class="md-cap">시간순 연속 구간에서 변수 30%가 정지 · 가로축은 영향받은 표본 비율</p><div class="md-chart" data-draw="modechart" data-mode="block" data-source="robust"></div></div>
+      <div class="md-panel" id="mode-mnar"><h3>센서 포화</h3><p class="md-cap">측정 한계를 넘는 큰 값이 유실 · 가로축은 학습 분포 상위 분위</p><div class="md-chart" data-draw="modechart" data-mode="mnar" data-source="robust"></div></div>
+      <div class="md-panel" id="mode-informative"><h3>중요 변수 고장</h3><p class="md-cap">학습 데이터 상호정보량 상위 변수가 고장난 최악 상황 · 가로축은 변수 비율</p><div class="md-chart" data-draw="modechart" data-mode="informative" data-source="robust"></div></div>
+      <div class="md-panel" id="mode-group"><h3>센서 그룹 고장</h3><p class="md-cap">물리 센서 단위로 통째로 고장 · 가로축은 고장 그룹 비율 (Hydraulic, Seismic Bumps)</p><div class="md-chart" data-draw="modechart" data-mode="group" data-source="robust"></div></div>
+    </div>
+  </section>
+
+  <section class="md-sec" id="sensors">
+    <h2>센서 하나가 고장나면</h2>
+    <p>센서 그룹을 하나씩 고장 냈을 때의 변화량입니다. 영향이 큰 순서로 최대 15개를 보여 줍니다. 센서 그룹 정보는 Hydraulic(센서 17종)과 Seismic Bumps(지오폰·위험 평가·진동 기록 3개 그룹)에만 있습니다.</p>
+    <div class="md-panel">
+      <div class="md-chart-tall" data-draw="sensors" data-source="robust"></div>
+    </div>
+  </section>
+
+  <section class="md-sec" id="scenario-table">
+    <h2>시나리오별 주입량과 마스크 검증</h2>
+    <p>주입 비율은 원래 관측되던 값 중에서 지운 비율입니다. 원본 결측은 그대로 두었습니다. 결손 후 결측률에는 원본 결측도 포함됩니다.</p>
+    <div class="md-table-wrap">
+      <table class="md-table" data-source="scenarios" data-row-key="dataset,scenario">
+        <thead><tr>
+          <th data-field="label">결손 유형</th>
+          <th data-field="scenario">시나리오</th>
+          <th class="n" data-field="injected_pct">주입 비율 (%)</th>
+          <th class="n" data-field="affected_columns">영향 변수 수</th>
+          <th class="n" data-field="missing_after_pct">결손 후 결측률 (%)</th>
+          <th class="n" data-field="consistent">마스크 일치</th>
+          <th class="n" data-field="checks">검증 수</th>
+        </tr></thead>
+        <tbody data-draw="scen-rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="md-sec" id="design">
+    <h2>결손 환경 구조</h2>
+    <p>결손은 모델 밖의 공통 환경이 주입하고, 각 모델은 이 환경에 들어가 평가받습니다. 그래서 모든 모델이 같은 마스크로 비교됩니다. 결측값을 어떻게 다룰지는 모델의 특성이므로 모델 설정에서 정합니다.</p>
+    <div class="md-flow">
+      <div><b>1. fold 고정</b><span>데이터셋, seed, fold마다 같은 시험 데이터</span></div>
+      <div><b>2. 마스크 생성</b><span>(seed, fold, 시나리오)와 학습 fold 통계로만 결정</span></div>
+      <div><b>3. 관측값만 삭제</b><span>원본 결측은 유지해 모의 결손과 구분</span></div>
+      <div><b>4. 모델별 결측 처리</b><span>학습 fold 중앙값 대체, 또는 결측값을 트리가 직접 처리</span></div>
+      <div><b>5. 평가·검증</b><span>clean 대비 변화량, 모델 간 마스크 해시 비교</span></div>
+    </div>
+    <div class="md-defs">
+      <div class="md-def"><b>cell · 무작위 셀 누락</b><span>관측 셀마다 확률 rate로 삭제합니다 (MCAR).</span></div>
+      <div class="md-def"><b>column · 변수 단절</b><span>변수의 rate 비율을 시험 fold 전체에서 지웁니다.</span></div>
+      <div class="md-def"><b>block · 시간 구간 장애</b><span>시간순 연속 구간(시험 표본의 rate 비율)에서 변수 30%를 지웁니다. SECOM은 타임스탬프 순, Hydraulic은 사이클 순입니다.</span></div>
+      <div class="md-def"><b>mnar · 센서 포화</b><span>학습 fold의 상위 rate 분위수를 넘는 값을 지웁니다. 값 10종 미만인 변수는 제외합니다.</span></div>
+      <div class="md-def"><b>informative · 중요 변수 고장</b><span>학습 fold에서 레이블과 상호정보량이 큰 변수 순으로 rate 비율을 지웁니다. 모델과 무관한 기준입니다.</span></div>
+      <div class="md-def"><b>group · 센서 그룹 고장</b><span>물리 센서 단위로 지웁니다. 하나씩(each) 또는 rate 비율만큼 무작위로 고릅니다.</span></div>
+    </div>
+    <p>팀 모델을 결손 실험에 넣으려면 <code>configs/exp5_missing.yaml</code>의 <code>models</code>에 한 줄을 추가합니다.</p>
+    <pre class="md-pre">- name: adaptive_spt
+  class: aspt.spt:AdaptiveSPT
+  params: {max_depth: 5, p_max: 0.2}
+  preprocessing: {impute: none}   # 결측값을 직접 처리하는 모델일 때만</pre>
+  </section>
+</div>
+
+<script>
+window.MD = window.MD || { ds: 'secom', metric: 'macro_f1' };
+window.MD_MODELS = [
+  { id: 'cart_impute', label: 'CART · 중앙값 대체' },
+  { id: 'cart_native_nan', label: 'CART · 결측 직접 처리' },
+  { id: 'rf_impute', label: 'Random Forest · 중앙값 대체' },
+];
+window.MD_METRICS = {
+  macro_f1: { label: 'Macro-F1', higher: true },
+  fnr: { label: 'FNR', higher: false },
+  recall: { label: '불량 Recall', higher: true },
+  pr_auc: { label: 'PR-AUC', higher: true },
+};
+window.MD_DS = { secom: 'SECOM', wine_quality: 'Wine Quality', seismic_bumps: 'Seismic Bumps', hydraulic: 'Hydraulic', steel: 'Steel Plates' };
+window.MD_DRAWS = ['take-ds', 'take-metric', 'take-scen', 'take-model', 'take-delta', 'kpi-mask', 'kpi-robust',
+  'kpi-robust-v', 'kpi-worst', 'kpi-worst-sub', 'legend', 'modechart', 'sensors', 'scen-rows'];
+
+window.mdModel = (id) => (MD_MODELS.find((m) => m.id === id) || { label: id }).label;
+window.mdColor = (id) => {
+  const i = MD_MODELS.findIndex((m) => m.id === id);
+  return dash.colors[(i < 0 ? 0 : i) % dash.colors.length];
+};
+window.mdDelta = (v) => (v > 0 ? '+' : v < 0 ? '−' : '±') + Math.abs(v).toFixed(3);
+window.mdIsBad = (metric, d) => (MD_METRICS[metric].higher ? d < -1e-9 : d > 1e-9);
+window.mdEnc = (o) => Object.entries(o).map(([k, v]) => k + '=' + encodeURIComponent(v)).join('&');
+window.mdRateLabel = (r) => (r === 0 ? '0' : d3.format('.0%')(r));
+window.mdRows = () => {
+  const d = dash.data('robust');
+  if (d.status !== 'ok') return null;
+  return d.data.map((r) => ({ ...r, rate: +r.rate, clean: +r.clean, value: +r.value, delta: +r.delta, n_runs: +r.n_runs, group: r.group || '' }));
+};
+// 선택한 데이터셋·지표에서 가장 나쁜 행 (센서 단독 고장 포함)
+window.mdWorst = (rows) => {
+  const sub = rows.filter((r) => r.dataset === MD.ds && r.metric === MD.metric);
+  if (!sub.length) return null;
+  const hi = MD_METRICS[MD.metric].higher;
+  return sub.reduce((a, b) => ((hi ? b.delta < a.delta : b.delta > a.delta) ? b : a));
+};
+window.mdScenLabel = (r) => (r.group ? r.label + ' · ' + r.group : r.label + ' ' + mdRateLabel(r.rate));
+window.mdTip = (el) => {
+  let t = el.querySelector('.md-tip');
+  if (!t) { t = document.createElement('div'); t.className = 'md-tip'; t.hidden = true; el.append(t); }
+  return t;
+};
+window.mdShowTip = (el, tip, html2, evt) => {
+  tip.replaceChildren();
+  html2.forEach((line, i) => { const n = document.createElement(i ? 'small' : 'div'); n.textContent = line; tip.append(n); });
+  tip.hidden = false;
+  const box = el.getBoundingClientRect();
+  let x = evt.clientX - box.left + 12, y = evt.clientY - box.top - 10;
+  const w = tip.offsetWidth;
+  if (x + w > el.clientWidth) x = Math.max(0, evt.clientX - box.left - w - 12);
+  tip.style.left = x + 'px';
+  tip.style.top = Math.max(0, y) + 'px';
+};
+
+dash.calc('mask_by_dataset', {
+  inputs: ['scenarios'],
+  title: '데이터셋별 마스크 일치율',
+  description: '(데이터셋, seed, fold, 시나리오) 조합 중 모든 모델의 결손 마스크 해시가 같았던 비율',
+  fn: (scenarios) => {
+    const by = {};
+    scenarios.forEach((r) => {
+      const o = (by[r.dataset] = by[r.dataset] || { dataset: r.dataset, checks: 0, consistent: 0, n_scenarios: 0 });
+      o.checks += +r.checks; o.consistent += +r.consistent; o.n_scenarios += 1;
+    });
+    return Object.values(by).map((o) => ({ ...o, consistent_pct: o.checks ? Math.round(1000 * o.consistent / o.checks) / 10 : null }));
+  },
+});
+
+dash.calc('model_summary', {
+  inputs: ['robust'],
+  title: '모델별 결손 영향 요약',
+  description: '센서 단독 고장을 뺀 모든 결손 시나리오에서 지표 변화량의 평균과 가장 나쁜 값',
+  fn: (robust) => {
+    const higher = { macro_f1: true, recall: true, pr_auc: true, fnr: false };
+    const by = {};
+    robust.filter((r) => !r.group).forEach((r) => {
+      const k = r.dataset + '|' + r.model + '|' + r.metric;
+      (by[k] = by[k] || []).push(r);
+    });
+    return Object.values(by).map((v) => {
+      const hi = higher[v[0].metric];
+      const worst = v.reduce((a, b) => ((hi ? +b.delta < +a.delta : +b.delta > +a.delta) ? b : a));
+      const mean = v.reduce((s, r) => s + +r.delta, 0) / v.length;
+      return { dataset: v[0].dataset, model: v[0].model, metric: v[0].metric, n_scenarios: v.length,
+        mean_delta: Math.round(mean * 1e5) / 1e5, worst_delta: +worst.delta, worst_scenario: worst.scenario };
+    });
+  },
+});
+
+document.querySelectorAll('[data-md-control]').forEach((sel) => {
+  sel.addEventListener('change', () => {
+    MD[sel.dataset.mdControl] = sel.value;
+    MD_DRAWS.forEach((n) => dash.draw(n));
+  });
+});
+</script>
+
+<script>
+// 핵심 문장
+dash.draw('take-ds', (el) => { el.textContent = MD_DS[MD.ds]; });
+dash.draw('take-metric', (el) => { el.textContent = MD_METRICS[MD.metric].label; });
+dash.draw('take-scen', (el) => {
+  const rows = mdRows(); const w = rows && mdWorst(rows);
+  el.textContent = w ? mdScenLabel(w) : (rows ? '해당 지표 없음' : '—');
+});
+dash.draw('take-model', (el) => {
+  const rows = mdRows(); const w = rows && mdWorst(rows);
+  el.textContent = w ? mdModel(w.model) : '—';
+});
+dash.draw('take-delta', (el) => {
+  const rows = mdRows(); const w = rows && mdWorst(rows);
+  if (!w) { el.textContent = '—'; el.removeAttribute('data-source'); return; }
+  el.dataset.source = 'robust'; el.dataset.field = 'delta';
+  el.dataset.where = mdEnc({ dataset: w.dataset, model: w.model, scenario: w.scenario, metric: w.metric });
+  el.textContent = mdDelta(w.delta);
+  el.className = mdIsBad(w.metric, w.delta) ? 'md-bad' : 'md-ok';
+});
+
+// KPI
+dash.draw('kpi-mask', (el) => {
+  const d = dash.data('mask_by_dataset');
+  if (d.status === 'loading') return;
+  el.classList.remove('dash-skeleton');
+  const r = d.status === 'ok' && d.data.find((x) => x.dataset === MD.ds);
+  if (!r) { el.textContent = d.status === 'error' ? '불러오지 못함' : '—'; el.removeAttribute('data-source'); return; }
+  el.dataset.source = 'mask_by_dataset'; el.dataset.field = 'consistent_pct';
+  el.dataset.where = mdEnc({ dataset: MD.ds });
+  el.textContent = r.consistent_pct.toFixed(1) + '%';
+});
+const mdSummary = () => {
+  const d = dash.data('model_summary');
+  if (d.status !== 'ok') return { status: d.status, rows: [] };
+  return { status: 'ok', rows: d.data.filter((r) => r.dataset === MD.ds && r.metric === MD.metric) };
+};
+window.mdSummary = mdSummary;
+window.mdBest = (rows) => {
+  const hi = MD_METRICS[MD.metric].higher;
+  return rows.reduce((a, b) => ((hi ? b.mean_delta > a.mean_delta : b.mean_delta < a.mean_delta) ? b : a));
+};
+window.mdWorstModel = (rows) => {
+  const hi = MD_METRICS[MD.metric].higher;
+  return rows.reduce((a, b) => ((hi ? b.worst_delta < a.worst_delta : b.worst_delta > a.worst_delta) ? b : a));
+};
+dash.draw('kpi-robust-v', (el) => {
+  const s = mdSummary();
+  if (s.status === 'loading') return;
+  el.classList.remove('dash-skeleton');
+  if (!s.rows.length) { el.textContent = s.status === 'error' ? '불러오지 못함' : '—'; el.removeAttribute('data-source'); return; }
+  const b = mdBest(s.rows);
+  el.dataset.source = 'model_summary'; el.dataset.field = 'mean_delta';
+  el.dataset.where = mdEnc({ dataset: b.dataset, model: b.model, metric: b.metric });
+  el.textContent = mdDelta(b.mean_delta);
+});
+dash.draw('kpi-robust', (el) => {
+  const s = mdSummary();
+  if (!s.rows.length) { el.textContent = s.status === 'ok' ? '이 데이터셋에는 이 지표가 없습니다 (다중 분류)' : '—'; return; }
+  const b = mdBest(s.rows);
+  const rb = dash.data('robust');
+  const fr = rb.status === 'ok' ? rb.data.find((r) => r.dataset === b.dataset && r.model === b.model && r.metric === 'fnr') : null;
+  const missed = fr ? +fr.clean : NaN;
+  let warn = '';
+  if (missed >= 0.9) warn = ' · 주의: 결손 전에도 양성의 ' + Math.round(missed * 100) + '%를 놓치는 모델이라 변화가 작게 보입니다';
+  else if (Math.abs(b.mean_delta) < 0.001 && Math.abs(b.worst_delta) < 0.001) warn = ' · 결손 전에도 한 클래스만 예측해 변화가 없는 경우일 수 있습니다';
+  el.textContent = mdModel(b.model) + ' · 시나리오 ' + b.n_scenarios + '개 평균' + warn;
+});
+dash.draw('kpi-worst', (el) => {
+  const s = mdSummary();
+  if (s.status === 'loading') return;
+  el.classList.remove('dash-skeleton');
+  if (!s.rows.length) { el.textContent = s.status === 'error' ? '불러오지 못함' : '—'; el.removeAttribute('data-source'); return; }
+  const w = mdWorstModel(s.rows);
+  el.dataset.source = 'model_summary'; el.dataset.field = 'worst_delta';
+  el.dataset.where = mdEnc({ dataset: w.dataset, model: w.model, metric: w.metric });
+  el.textContent = mdDelta(w.worst_delta);
+  el.classList.toggle('md-bad', mdIsBad(w.metric, w.worst_delta));
+});
+dash.draw('kpi-worst-sub', (el) => {
+  const s = mdSummary();
+  if (!s.rows.length) { el.textContent = '—'; return; }
+  const w = mdWorstModel(s.rows);
+  const rows = mdRows() || [];
+  const r = rows.find((x) => x.dataset === w.dataset && x.scenario === w.scenario);
+  el.textContent = (r ? mdScenLabel(r) : w.worst_scenario) + ' · ' + mdModel(w.model);
+});
+
+// 범례
+dash.draw('legend', (el) => {
+  el.replaceChildren(...MD_MODELS.map((m) => {
+    const s = document.createElement('span');
+    const i = document.createElement('i'); i.style.background = mdColor(m.id);
+    s.append(i, document.createTextNode(m.label));
+    return s;
+  }));
+});
+</script>
+
+<script>
+// 결손 유형별 꺾은선
+dash.draw('modechart', (el) => {
+  const d = dash.data('robust');
+  if (d.status === 'loading') return;
+  const mode = el.dataset.mode;
+  el.replaceChildren();
+  const msg = (t) => { const p = document.createElement('p'); p.className = 'md-empty'; p.textContent = t; el.append(p); };
+  if (d.status !== 'ok') { msg(d.status === 'error' ? '이 차트의 데이터를 불러오지 못했습니다.' : '—'); return; }
+  const rows = mdRows();
+  const all = rows.filter((r) => r.dataset === MD.ds && r.metric === MD.metric && !r.group);
+  if (!all.length) { msg('이 지표는 이 데이터셋에서 계산되지 않습니다 (다중 분류).'); return; }
+  const sub = all.filter((r) => r.mode === mode);
+  if (!sub.length) { msg('이 데이터셋에는 적용되지 않는 결손 유형입니다.'); return; }
+
+  const W = Math.max(240, el.clientWidth), H = 200, m = { t: 10, r: 14, b: 26, l: 44 };
+  const ext = d3.extent(all.flatMap((r) => [r.value, r.clean]));
+  const pad = (ext[1] - ext[0]) * 0.08 || 0.02;
+  const y = d3.scaleLinear().domain([ext[0] - pad, ext[1] + pad]).nice().range([H - m.b, m.t]);
+  const rates = [0, ...Array.from(new Set(sub.map((r) => r.rate))).sort((a, b) => a - b)];
+  const x = d3.scaleLinear().domain([0, d3.max(rates)]).range([m.l, W - m.r]);
+  const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img')
+    .attr('aria-label', MD_DS[MD.ds] + ' ' + MD_METRICS[MD.metric].label + ' 결손 비율별 변화');
+  svg.append('g').attr('transform', `translate(${m.l},0)`)
+    .call(d3.axisLeft(y).ticks(4).tickSize(-(W - m.l - m.r)).tickFormat(d3.format('.2f')))
+    .call((g) => g.select('.domain').remove());
+  svg.append('g').attr('transform', `translate(0,${H - m.b})`)
+    .call(d3.axisBottom(x).tickValues(rates).tickFormat(mdRateLabel).tickSizeOuter(0));
+
+  const tip = mdTip(el);
+  MD_MODELS.forEach((mm) => {
+    const pts = sub.filter((r) => r.model === mm.id).sort((a, b) => a.rate - b.rate);
+    if (!pts.length) return;
+    const series = [{ rate: 0, value: pts[0].clean, delta: 0, clean: true }, ...pts];
+    const color = mdColor(mm.id);
+    svg.append('path').datum(series)
+      .attr('d', d3.line().x((p) => x(p.rate)).y((p) => y(p.value)))
+      .style('fill', 'none').style('stroke', color).style('stroke-width', 2);
+    svg.append('g').selectAll('circle').data(series).join('circle')
+      .attr('cx', (p) => x(p.rate)).attr('cy', (p) => y(p.value)).attr('r', 3.5)
+      .style('fill', color).style('stroke', 'var(--color-panel)').style('stroke-width', 1.5)
+      .on('mouseenter click', (evt, p) => mdShowTip(el, tip, [
+        mm.label,
+        (p.clean ? '결손 없음' : '결손 ' + mdRateLabel(p.rate)) + ' · ' + MD_METRICS[MD.metric].label + ' ' + p.value.toFixed(3),
+        p.clean ? '기준값' : 'clean 대비 ' + mdDelta(p.delta),
+      ], evt))
+      .on('mouseleave', () => { tip.hidden = true; });
+  });
+});
+
+// 센서 단독 고장
+dash.draw('sensors', (el) => {
+  const d = dash.data('robust');
+  if (d.status === 'loading') return;
+  el.replaceChildren();
+  const msg = (t) => { const p = document.createElement('p'); p.className = 'md-empty'; p.textContent = t; el.append(p); };
+  if (d.status !== 'ok') { msg(d.status === 'error' ? '이 차트의 데이터를 불러오지 못했습니다.' : '—'); return; }
+  const rows = mdRows().filter((r) => r.dataset === MD.ds && r.metric === MD.metric && r.group);
+  if (!rows.length) { msg(MD_DS[MD.ds] + '에는 센서 그룹 정보가 없거나 이 지표가 없습니다. Hydraulic 또는 Seismic Bumps를 고르세요.'); return; }
+  const hi = MD_METRICS[MD.metric].higher;
+  const byG = d3.rollups(rows, (v) => d3.mean(v, (r) => r.delta), (r) => r.group)
+    .sort((a, b) => (hi ? a[1] - b[1] : b[1] - a[1])).slice(0, 15);
+  const groups = byG.map((g) => g[0]);
+  const data = rows.filter((r) => groups.includes(r.group));
+  const W = Math.max(280, el.clientWidth), rowH = 26, m = { t: 8, r: 56, b: 26, l: 64 };
+  const H = m.t + m.b + groups.length * rowH;
+  const ext = d3.extent([0, ...data.map((r) => r.delta)]);
+  const x = d3.scaleLinear().domain(ext).nice().range([m.l, W - m.r]);
+  const y = d3.scaleBand().domain(groups).range([m.t, H - m.b]).paddingInner(0.25);
+  const yi = d3.scaleBand().domain(MD_MODELS.map((mm) => mm.id)).range([0, y.bandwidth()]).padding(0.08);
+  const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img')
+    .attr('aria-label', MD_DS[MD.ds] + ' 센서 그룹별 단독 고장 시 ' + MD_METRICS[MD.metric].label + ' 변화량');
+  svg.append('g').attr('transform', `translate(0,${H - m.b})`)
+    .call(d3.axisBottom(x).ticks(Math.max(2, Math.floor((W - m.l - m.r) / 80))).tickSize(-(H - m.t - m.b)).tickFormat(d3.format('+.2f')))
+    .call((g) => g.select('.domain').remove());
+  svg.append('line').attr('x1', x(0)).attr('x2', x(0)).attr('y1', m.t).attr('y2', H - m.b)
+    .style('stroke', 'var(--cds-chart-reference)');
+  svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).tickSize(0))
+    .call((g) => g.select('.domain').remove()).selectAll('text').attr('dx', -6);
+  const tip = mdTip(el);
+  svg.append('g').selectAll('rect').data(data).join('rect')
+    .attr('y', (r) => y(r.group) + yi(r.model)).attr('height', yi.bandwidth())
+    .attr('x', (r) => Math.min(x(0), x(r.delta))).attr('width', (r) => Math.max(1, Math.abs(x(r.delta) - x(0))))
+    .style('fill', (r) => mdColor(r.model))
+    .on('mouseenter click', (evt, r) => mdShowTip(el, tip, [
+      r.group + ' 고장 · ' + mdModel(r.model),
+      MD_METRICS[MD.metric].label + ' ' + r.clean.toFixed(3) + ' → ' + r.value.toFixed(3),
+      'clean 대비 ' + mdDelta(r.delta),
+    ], evt))
+    .on('mouseleave', () => { tip.hidden = true; });
+  // 그룹 평균 변화량을 오른쪽에 표기
+  svg.append('g').selectAll('text').data(byG).join('text')
+    .attr('x', W - m.r + 6).attr('y', (g) => y(g[0]) + y.bandwidth() / 2).attr('dy', '0.35em')
+    .text((g) => mdDelta(g[1]));
+});
+
+// 시나리오 표
+dash.draw('scen-rows', (tb) => {
+  const d = dash.data('scenarios');
+  tb.replaceChildren();
+  const one = (t) => { const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = 7; td.textContent = t; tr.append(td); tb.append(tr); };
+  if (d.status === 'loading') { one('불러오는 중…'); return; }
+  if (d.status !== 'ok') { one(d.status === 'error' ? '표 데이터를 불러오지 못했습니다.' : '—'); return; }
+  const rows = d.data.filter((r) => r.dataset === MD.ds);
+  if (!rows.length) { one('이 데이터셋의 시나리오가 없습니다.'); return; }
+  rows.forEach((r) => {
+    const tr = document.createElement('tr');
+    tr.dataset.key = encodeURIComponent(r.dataset) + ',' + encodeURIComponent(r.scenario);
+    const ok = +r.consistent === +r.checks;
+    [[r.label, ''], [r.scenario, ''], [r.injected_pct, 'n'], [r.affected_columns, 'n'],
+      [r.missing_after_pct, 'n'], [r.consistent, 'n ' + (ok ? 'md-ok' : 'md-bad')], [r.checks, 'n']]
+      .forEach(([v, c]) => { const td = document.createElement('td'); td.textContent = v; if (c) td.className = c; tr.append(td); });
+    tb.append(tr);
+  });
+});
+</script>

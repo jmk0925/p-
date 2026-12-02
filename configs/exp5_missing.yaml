@@ -1,0 +1,45 @@
+# Experiment 5 — 모의 결손 환경
+# 모든 모델이 (seed, fold, 시나리오) 별로 같은 결손 마스크를 받는다. 결측 처리 방식만 모델별로 다르다.
+experiment:
+  name: exp5_missing
+  db: results/exp5_missing.sqlite
+
+datasets: [secom, wine_quality, seismic_bumps, hydraulic, steel]
+
+models:
+  # 팀 모델이 준비되면 같은 형식으로 추가 (예: class: aspt.spt:AdaptiveSPT)
+  - name: cart_impute          # 학습 fold 중앙값으로 대체 후 예측
+    class: sk_cart
+    params: {max_depth: 5, min_samples_leaf: 5}
+    param_grid: {max_depth: [3, 5, 8], min_samples_leaf: [2, 5, 10]}
+  - name: cart_native_nan      # 대체 없이 NaN 을 트리가 직접 처리 (sklearn ≥1.3)
+    class: sk_cart
+    params: {max_depth: 5, min_samples_leaf: 5}
+    param_grid: {max_depth: [3, 5, 8], min_samples_leaf: [2, 5, 10]}
+    preprocessing: {impute: none}
+  - name: rf_impute
+    class: sk_rf
+    params: {n_estimators: 100}
+
+validation:
+  strategy: stratified
+  folds: 5
+  seeds: [42, 123, 2026]
+  overrides: {}            # 예: {secom: {strategy: ordered}}
+
+preprocessing:
+  impute: median
+
+robustness:
+  - {mode: cell, rates: [0.05, 0.10, 0.20, 0.30, 0.50]}     # 계획서 5·10·20% + 고결손 확장
+  - {mode: column, rates: [0.10, 0.20, 0.30]}
+  - {mode: block, rates: [0.10, 0.30], col_frac: 0.3}      # 시간순 연속 구간에서 변수 30% 정지
+  - {mode: mnar, rates: [0.05, 0.10]}                      # 학습 상위 분위수 초과값 유실
+  - {mode: informative, rates: [0.05, 0.10]}               # 상호정보량 상위 변수 고장
+  - {mode: group, rates: [0.10, 0.20]}                     # hydraulic·seismic_bumps 센서 그룹 무작위 고장
+  - {mode: group, each: true}                              # 센서 그룹 하나씩 고장 → 센서 중요도
+
+monitoring:
+  peak_memory: false     # 결손 실험은 예측 위주 → 메모리 재학습 생략
+  node_logs: false
+  train_metrics: true

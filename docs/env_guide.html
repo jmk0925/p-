@@ -1,0 +1,427 @@
+<title>ASPT 공통 평가 환경</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: 단일 읽기 컬럼(최대 960px) + 좌측 고정 목차(넓은 화면). 섹션은 얇은 구분선으로만 나눈다. */
+:root {
+  --bg: #f6f8f8;
+  --surface: #ffffff;
+  --ink: #15262c;
+  --muted: #5a6d73;
+  --line: #d9e2e3;
+  --accent: #1f6f6a;
+  --accent-soft: #e2efed;
+  --code-bg: #eef3f3;
+  --good: #2c7a4b;
+  --good-soft: #e1f1e7;
+  --warn: #9a6a12;
+  --warn-soft: #f6ecd6;
+  --font-body: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1719; --surface: #152124; --ink: #e3ecec; --muted: #93a6aa; --line: #263639;
+    --accent: #5fbfb6; --accent-soft: #19312f; --code-bg: #1a282b;
+    --good: #6cc58f; --good-soft: #17301f; --warn: #e0b45a; --warn-soft: #33290f;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1719; --surface: #152124; --ink: #e3ecec; --muted: #93a6aa; --line: #263639;
+  --accent: #5fbfb6; --accent-soft: #19312f; --code-bg: #1a282b;
+  --good: #6cc58f; --good-soft: #17301f; --warn: #e0b45a; --warn-soft: #33290f;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--font-body);
+  font-size: 15.5px; line-height: 1.7; word-break: keep-all; overflow-wrap: anywhere;
+}
+.shell {
+  max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 48px;
+  padding-block: 40px 80px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+nav.toc { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 24px); align-self: start; font-size: 13.5px; }
+nav.toc .label { font-size: 11.5px; letter-spacing: .08em; color: var(--muted); text-transform: uppercase; margin-bottom: 8px; }
+nav.toc ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+nav.toc a { color: var(--muted); text-decoration: none; display: block; padding: 3px 0 3px 10px; border-left: 2px solid var(--line); }
+nav.toc a:hover, nav.toc a:focus-visible { color: var(--accent); border-left-color: var(--accent); outline: none; }
+main { min-width: 0; max-width: 960px; }
+@media (max-width: 860px) {
+  .shell { grid-template-columns: minmax(0, 1fr); gap: 0; padding-block: 24px 64px; }
+  nav.toc { display: none; }
+}
+
+header.top { padding-bottom: 28px; border-bottom: 1px solid var(--line); }
+.eyebrow { font-size: 12.5px; letter-spacing: .06em; color: var(--accent); font-weight: 600; }
+h1 { font-size: clamp(26px, 4vw, 36px); line-height: 1.3; margin: 8px 0 12px; font-weight: 700; text-wrap: balance; }
+.lede { color: var(--muted); max-width: 64ch; margin: 0; }
+.status { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.pill { font-size: 13px; padding: 3px 10px; border-radius: 999px; background: var(--good-soft); color: var(--good); font-weight: 500; }
+.pill.neutral { background: var(--accent-soft); color: var(--accent); }
+
+section { padding-block: 36px; border-bottom: 1px solid var(--line); }
+section:last-of-type { border-bottom: 0; }
+h2 { font-size: 22px; margin: 0 0 6px; line-height: 1.4; text-wrap: balance; }
+h3 { font-size: 16.5px; margin: 24px 0 8px; }
+p { margin: 0 0 12px; max-width: 68ch; }
+.sub { color: var(--muted); margin-bottom: 18px; }
+code { font-family: var(--font-mono); font-size: .88em; background: var(--code-bg); padding: 1px 5px; border-radius: 4px; }
+
+/* 파이프라인 */
+.flow { display: flex; flex-wrap: wrap; align-items: stretch; gap: 6px; margin-top: 14px; list-style: none; padding: 0; }
+.flow li { display: flex; align-items: center; gap: 6px; }
+.flow .step { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; font-size: 13.5px; line-height: 1.45; }
+.flow .step b { display: block; font-size: 14px; }
+.flow .step span { color: var(--muted); font-size: 12.5px; }
+.flow .arrow { color: var(--accent); font-size: 16px; }
+.flow li:last-child .arrow { display: none; }
+
+/* 역할 카드 */
+.roles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 16px; }
+@media (max-width: 760px) { .roles { grid-template-columns: minmax(0, 1fr); } }
+.role { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; min-width: 0; }
+.role .who { font-size: 12.5px; color: var(--accent); font-weight: 600; letter-spacing: .03em; }
+.role h3 { margin: 2px 0 10px; font-size: 16px; }
+.role ol { margin: 0; padding-left: 18px; font-size: 14px; display: grid; gap: 4px; }
+
+/* 표 */
+.table-wrap { overflow-x: auto; margin-top: 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: 12.5px; color: var(--muted); font-weight: 600; letter-spacing: .02em; background: var(--code-bg); white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+td.mono { font-family: var(--font-mono); font-size: 13px; white-space: nowrap; }
+.tag { font-size: 12px; padding: 1px 8px; border-radius: 999px; white-space: nowrap; }
+.tag.mfg { background: var(--accent-soft); color: var(--accent); }
+.tag.gen { background: var(--code-bg); color: var(--muted); }
+.dim { color: var(--muted); }
+.hi { color: var(--warn); font-weight: 600; }
+
+/* 코드 블록 + 복사 */
+.code { position: relative; margin-top: 10px; }
+pre { margin: 0; background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; overflow-x: auto;
+  font-family: var(--font-mono); font-size: 13px; line-height: 1.6; color: var(--ink); }
+pre .c { color: var(--muted); }
+.copy { position: absolute; top: 8px; right: 8px; font: 500 12px var(--font-body); padding: 3px 10px; border-radius: 6px; cursor: pointer;
+  border: 1px solid var(--line); background: var(--surface); color: var(--muted); }
+.copy:hover { color: var(--accent); border-color: var(--accent); }
+.copy:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* 규칙 목록 */
+.rules { display: grid; gap: 0; margin: 14px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+.rules li { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 14.5px; }
+.rules li b { font-weight: 600; }
+@media (max-width: 560px) { .rules li { grid-template-columns: minmax(0, 1fr); gap: 2px; } }
+
+.note { background: var(--warn-soft); border-radius: 8px; padding: 12px 16px; font-size: 14px; margin-top: 14px; max-width: 72ch; }
+.note b { color: var(--warn); }
+.decide { display: grid; gap: 12px; margin-top: 14px; counter-reset: d; list-style: none; padding: 0; }
+.decide li { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px 12px 48px; position: relative; font-size: 14.5px; }
+.decide li::before { counter-increment: d; content: counter(d); position: absolute; left: 16px; top: 12px; width: 22px; height: 22px; border-radius: 50%;
+  background: var(--warn-soft); color: var(--warn); font-size: 12.5px; font-weight: 700; display: grid; place-items: center; }
+.decide li b { display: block; }
+footer { color: var(--muted); font-size: 13px; padding-top: 28px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<div class="shell">
+  <nav class="toc" aria-label="목차">
+    <div class="label">목차</div>
+    <ol>
+      <li><a href="#overview">한눈에 보기</a></li>
+      <li><a href="#roles">팀원별 할 일</a></li>
+      <li><a href="#setup">설치와 실행</a></li>
+      <li><a href="#model">모델 연결 규약</a></li>
+      <li><a href="#datasets">데이터셋 10종</a></li>
+      <li><a href="#fairness">공정성 규칙</a></li>
+      <li><a href="#configs">실험 설정</a></li>
+      <li><a href="#storage">결과 저장</a></li>
+      <li><a href="#smoke">동작 확인 결과</a></li>
+      <li><a href="#decide">확정 필요 사항</a></li>
+    </ol>
+  </nav>
+
+  <main>
+    <header class="top">
+      <div class="eyebrow">P실무 졸업논문 · Adaptive SPS · 팀 공유용</div>
+      <h1>공통 데이터 전처리·평가 환경</h1>
+      <p class="lede">CART, SPT, Adaptive SPT 등 모든 모델을 같은 fold, 같은 전처리, 같은 결손 마스크, 같은 지표로 평가하는 실행 환경입니다. 계획서 9장(공통 실험 조건)과 10장(실험 자동화·SQLite 저장)을 구현했습니다. 각자 만든 모델은 정해진 인터페이스만 지키면 설정 파일 한 줄로 실험에 들어갑니다.</p>
+      <div class="status">
+        <span class="pill">테스트 21개 통과</span>
+        <span class="pill">smoke 실험 54건 · 실패 0</span>
+        <span class="pill neutral">데이터셋 10종 확보 · 체크섬 검증</span>
+        <span class="pill neutral">2026-12-01 기준</span>
+      </div>
+    </header>
+
+    <section id="overview">
+      <h2>한눈에 보기</h2>
+      <p class="sub">설정 파일 하나가 실험 하나입니다. 실행기는 아래 순서로 데이터셋 × seed × fold × 모델 조합을 모두 돌리고 결과를 SQLite에 저장합니다.</p>
+      <ol class="flow">
+        <li><div class="step"><b>YAML 설정</b><span>데이터셋·모델·seed</span></div><span class="arrow" aria-hidden="true">→</span></li>
+        <li><div class="step"><b>데이터 로드</b><span>10종 공통 형식</span></div><span class="arrow" aria-hidden="true">→</span></li>
+        <li><div class="step"><b>fold 분할</b><span>디스크 캐시로 고정</span></div><span class="arrow" aria-hidden="true">→</span></li>
+        <li><div class="step"><b>전처리</b><span>학습 fold에서만 fit</span></div><span class="arrow" aria-hidden="true">→</span></li>
+        <li><div class="step"><b>HP 선택</b><span>학습 fold 내부 검증</span></div><span class="arrow" aria-hidden="true">→</span></li>
+        <li><div class="step"><b>학습·측정</b><span>시간·CPU·메모리</span></div><span class="arrow" aria-hidden="true">→</span></li>
+        <li><div class="step"><b>평가</b><span>정상·결손 시나리오</span></div><span class="arrow" aria-hidden="true">→</span></li>
+        <li><div class="step"><b>SQLite</b><span>8개 테이블</span></div><span class="arrow" aria-hidden="true">→</span></li>
+        <li><div class="step"><b>리포트</b><span>CSV·Markdown</span></div><span class="arrow" aria-hidden="true">→</span></li>
+      </ol>
+      <h3>폴더 구조</h3>
+      <div class="code"><pre>adaptive_sps/
+├── run.sh                  <span class="c"># 실험 실행 (스레드 고정 + 로그 저장 + 리포트)</span>
+├── configs/                <span class="c"># smoke · stage1 · exp4_synthetic · exp5_quality</span>
+├── src/aspt/               <span class="c"># ★ 팀 알고리즘 구현 위치 (_template.py 참고)</span>
+├── src/aspt_bench/         <span class="c"># 공통 환경: 로더·전처리·분할·결손·지표·실행기·저장·리포트</span>
+├── data/raw/               <span class="c"># UCI 원본 (git 제외, scripts/download_data.sh 로 받기)</span>
+├── data/splits/            <span class="c"># fold 인덱스 .npz (git 포함 → 모두 같은 분할)</span>
+├── data/SHA256SUMS.txt     <span class="c"># 원본 무결성 확인용</span>
+├── results/                <span class="c"># 실험별 .sqlite 와 리포트 (git 제외)</span>
+└── tests/                  <span class="c"># python3 -m pytest -q</span></pre></div>
+    </section>
+
+    <section id="roles">
+      <h2>팀원별 할 일</h2>
+      <p class="sub">계획서 11장 역할 분담 기준으로 이 환경을 어떻게 쓰면 되는지 정리했습니다.</p>
+      <div class="roles">
+        <div class="role">
+          <div class="who">팀원 2 · 알고리즘 구현</div>
+          <h3>CART · SPT · Adaptive/Selective SPT</h3>
+          <ol>
+            <li><code>src/aspt/_template.py</code>를 복사해 <code>src/aspt/spt.py</code> 등에 구현합니다.</li>
+            <li><code>check-model</code>로 인터페이스를 점검합니다.</li>
+            <li><code>configs/stage1.yaml</code>에서 해당 모델 주석을 풀고 실행합니다.</li>
+          </ol>
+        </div>
+        <div class="role">
+          <div class="who">팀원 1 · 노드 분석</div>
+          <h3>노드별 탐색 가치 · 합성 데이터</h3>
+          <ol>
+            <li>모델의 <code>node_logs()</code>가 반환하는 필드를 정합니다. 저장은 자동으로 됩니다.</li>
+            <li>합성 데이터 설계가 정해지면 <code>datasets.make_synthetic</code>을 수정합니다.</li>
+            <li><code>node_logs</code> 테이블을 SQL로 조회해 분석합니다.</li>
+          </ol>
+        </div>
+        <div class="role">
+          <div class="who">나 · 데이터·품질·시스템</div>
+          <h3>실험 자동화 · 품질관리 · 자원</h3>
+          <ol>
+            <li>환경을 유지보수하고 실험을 실행합니다.</li>
+            <li>Experiment 5(불균형·결손)와 6(자원 측정)을 진행합니다.</li>
+            <li>리포트로 결과표(계획서 14장)를 만듭니다.</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <section id="setup">
+      <h2>설치와 실행</h2>
+      <p class="sub">Python 3.10 이상, macOS 또는 Linux에서 동작합니다. 원본 데이터(약 590MB)는 git에 넣지 않았으므로 스크립트로 받습니다.</p>
+      <div class="code"><button class="copy" type="button" id="copy-setup">복사</button><pre><span class="c"># 1. 코드를 받은 뒤 프로젝트 폴더로 이동</span>
+cd adaptive_sps
+pip install -r requirements.txt
+
+<span class="c"># 2. 원본 데이터 10종 받기 (UCI 공식 저장소, 체크섬 자동 검증)</span>
+./scripts/download_data.sh
+
+<span class="c"># 3. 동작 확인</span>
+python3 -m pytest -q                 <span class="c"># 테스트 21개</span>
+./run.sh configs/smoke.yaml          <span class="c"># 약 15초 → results/smoke_report/report.md</span></pre></div>
+
+      <h3>자주 쓰는 명령</h3>
+      <div class="table-wrap"><table>
+        <thead><tr><th>명령</th><th>하는 일</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">./run.sh configs/stage1.yaml</td><td>실험 실행 + 리포트 생성. 로그는 <code>results/logs/</code>에 저장</td></tr>
+          <tr><td class="mono">./run.sh configs/stage1.yaml --resume</td><td>중단된 실험 이어서 실행 (완료된 조합은 건너뜀)</td></tr>
+          <tr><td class="mono">python3 -m aspt_bench data</td><td>데이터셋 10종 로드 확인과 요약</td></tr>
+          <tr><td class="mono">python3 -m aspt_bench check-model aspt.spt:SPT</td><td>모델 인터페이스 점검</td></tr>
+          <tr><td class="mono">python3 -m aspt_bench report results/x.sqlite</td><td>결과 DB를 CSV·Markdown으로 요약</td></tr>
+        </tbody>
+      </table></div>
+      <p class="dim" style="margin-top:10px;font-size:13.5px"><code>run.sh</code> 없이 <code>python3 -m aspt_bench</code>를 쓸 때는 앞에 <code>PYTHONPATH=src</code>를 붙입니다.</p>
+    </section>
+
+    <section id="model">
+      <h2>모델 연결 규약</h2>
+      <p class="sub">scikit-learn과 같은 형태입니다. 실행기는 결측이 이미 채워진 <code>float64</code> 배열과 0부터 시작하는 정수 레이블을 넘겨 줍니다.</p>
+      <div class="code"><button class="copy" type="button" id="copy-model">복사</button><pre>class SPT:
+    def __init__(self, max_depth=5, min_samples_leaf=5, p=0.2, random_state=None):
+        ...                                   <span class="c"># random_state 는 실행기가 (seed, fold)로 만들어 넣음</span>
+
+    def fit(self, X, y):                      <span class="c"># 필수. self 반환</span>
+        self.rng_ = np.random.default_rng(self.random_state)
+        self.classes_ = np.unique(y)
+        ...
+        return self
+
+    def predict_proba(self, X): ...           <span class="c"># 필수. (n, K), 행 합 1</span>
+    def predict(self, X): ...                 <span class="c"># 필수. 0..K-1 정수</span>
+
+    def complexity(self):                     <span class="c"># 선택 → resources 테이블</span>
+        return {"depth": ..., "n_leaves": ..., "n_nodes": ...,
+                "split_eval_count": ..., "random_split_count": ...}
+
+    def node_logs(self):                      <span class="c"># 선택 → node_logs 테이블 (Experiment 3)</span>
+        return [{"node_id": 17, "depth": 3, "n_samples": 150, "entropy": 0.62,
+                 "best_gain": 0.28, "second_gain": 0.26, "p_node": 0.279,
+                 "split_type": "random", "lookahead_improvement": 0.04,
+                 "split_eval_count": 1200}, ...]</pre></div>
+      <p style="margin-top:14px"><code>check-model</code>은 이진 분류와 3클래스 분류에서 출력 형태, 확률 합, 같은 <code>random_state</code>일 때 결과가 같은지를 확인합니다. 위 필드 외의 키를 <code>node_logs</code>에 넣으면 <code>extra</code> 열에 JSON으로 저장됩니다.</p>
+      <h3>설정 파일에 등록</h3>
+      <div class="code"><pre>models:
+  - name: adaptive_spt
+    class: aspt.spt:AdaptiveSPT              <span class="c"># 모듈:클래스</span>
+    params: {max_depth: 5, min_samples_leaf: 5, p_max: 0.2}
+    param_grid: {max_depth: [3, 5, 8], p_max: [0.1, 0.2, 0.3]}   <span class="c"># 내부 검증으로 선택</span></pre></div>
+    </section>
+
+    <section id="datasets">
+      <h2>데이터셋 10종</h2>
+      <p class="sub">계획서 8장 목록(2026-12-02 변경본)입니다. AI4I·APS는 Wine Quality·Seismic Bumps로, Spambase·Banknote는 QSAR Biodegradation·Diabetic Retinopathy로 바꿨습니다. 이진 분류에서는 불량·고장 또는 소수 클래스가 항상 양성(class 1)입니다.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>이름</th><th>구분</th><th class="num">n</th><th class="num">특성</th><th class="num">클래스</th><th>양성 (개수)</th><th>비고</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">secom</td><td><span class="tag mfg">제조</span></td><td class="num">1,567</td><td class="num">590</td><td class="num">2</td><td>fail (104)</td><td>원본 결측 4.5%, 타임스탬프 있음</td></tr>
+          <tr><td class="mono">wine_quality</td><td><span class="tag mfg">제조</span></td><td class="num">6,497</td><td class="num">12</td><td class="num">2</td><td>low ≤5 (2,384)</td><td>red/white 통합 + <code>is_red</code>. 중복 행 1,177개. 변형 <code>wine_quality_high</code>(≥7 양성)</td></tr>
+          <tr><td class="mono">steel</td><td><span class="tag mfg">제조</span></td><td class="num">1,941</td><td class="num">27</td><td class="num">7</td><td class="dim">다중 분류</td><td>결함 유형 7종, 정상 클래스 없음</td></tr>
+          <tr><td class="mono">seismic_bumps</td><td><span class="tag mfg">제조</span></td><td class="num">2,584</td><td class="num">18</td><td class="num">2</td><td>hazardous (170)</td><td>탄광 진동 위험(6.6%). 범주 a~d → 0~3. 시간 순서, 센서 그룹 3개</td></tr>
+          <tr><td class="mono">hydraulic</td><td><span class="tag mfg">제조</span></td><td class="num">2,205</td><td class="num">136</td><td class="num">2</td><td>valve_fault (1,080)</td><td>센서 17종 × 사이클 통계 8개. 부품별 다중 분류 변형 4종 별도</td></tr>
+          <tr><td class="mono">breast_cancer</td><td><span class="tag gen">일반</span></td><td class="num">569</td><td class="num">30</td><td class="num">2</td><td>malignant (212)</td><td>소표본</td></tr>
+          <tr><td class="mono">ionosphere</td><td><span class="tag gen">일반</span></td><td class="num">351</td><td class="num">34</td><td class="num">2</td><td>bad (126)</td><td>소표본·다변수</td></tr>
+          <tr><td class="mono">sonar</td><td><span class="tag gen">일반</span></td><td class="num">208</td><td class="num">60</td><td class="num">2</td><td>rock (97)</td><td>소표본·고차원</td></tr>
+          <tr><td class="mono">qsar_biodeg</td><td><span class="tag gen">일반</span></td><td class="num">1,055</td><td class="num">41</td><td class="num">2</td><td>RB (356)</td><td>분자 기술자 41개</td></tr>
+          <tr><td class="mono">diabetic_retinopathy</td><td><span class="tag gen">일반</span></td><td class="num">1,151</td><td class="num">19</td><td class="num">2</td><td>DR (611)</td><td>질환 클래스를 양성으로 둠(근소한 다수 52.7%)</td></tr>
+        </tbody>
+      </table></div>
+      <p style="margin-top:12px">Experiment 4용 합성 데이터도 있습니다: <code>synth_linear</code>, <code>synth_xor</code>, <code>synth_mixed</code>, <code>synth_imbalanced_xor</code>, <code>synth_noisy</code>. 지금 들어 있는 것은 임시 생성 규칙입니다.</p>
+    </section>
+
+    <section id="fairness">
+      <h2>공정성 규칙</h2>
+      <p class="sub">계획서 9.2의 통제 항목이 코드에서 어떻게 지켜지는지입니다. 모든 항목이 자동으로 적용되므로 따로 신경 쓸 필요가 없습니다.</p>
+      <ul class="rules">
+        <li><b>데이터 분할</b><span>fold는 데이터셋, 분할 방식, k, seed로만 정해지고 <code>data/splits/</code>에 저장됩니다. 모델이 달라도 fold는 같습니다.</span></li>
+        <li><b>전처리</b><span>결측률 기준 열 제거, 중앙값 대체, 상수 열 제거의 통계는 학습 fold에서만 계산합니다.</span></li>
+        <li><b>하이퍼파라미터</b><span>학습 fold 안에서 20%를 떼어 낸 검증 데이터로만 고릅니다. 시험 fold는 선택에 쓰이지 않습니다.</span></li>
+        <li><b>Random Seed</b><span>모델 seed는 (seed, fold)에서 만들어 <code>random_state</code>로 넘깁니다. 같은 설정이면 결과가 같습니다.</span></li>
+        <li><b>결손 마스크</b><span>(seed, fold, 시나리오)로 정해지므로 모든 모델이 같은 셀을 잃습니다. 원본 결측은 그대로 두고 관측값에서만 추가로 지웁니다.</span></li>
+        <li><b>클래스 불균형</b><span>학습 fold의 양성만 줄이고 시험 fold는 그대로 둡니다.</span></li>
+        <li><b>시스템 환경</b><span><code>run.sh</code>가 BLAS 스레드를 1로 고정합니다. 메모리 측정은 시간 측정과 별도 학습으로 분리해 측정 오버헤드가 학습시간에 섞이지 않게 했습니다.</span></li>
+        <li><b>데이터셋 간 비교</b><span>리포트는 데이터셋마다 따로 집계하고, 모델 간 비교는 데이터셋별 순위와 Friedman 검정으로 합니다. fold를 독립 데이터셋으로 보지 않습니다.</span></li>
+      </ul>
+    </section>
+
+    <section id="configs">
+      <h2>실험 설정</h2>
+      <p class="sub">미리 만들어 둔 설정 파일 4개입니다. 복사해서 고쳐 쓰면 됩니다.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>파일</th><th>용도</th><th>데이터셋</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">smoke.yaml</td><td>환경 동작 확인 (약 15초). 모든 기능을 한 번씩 거칩니다</td><td>5종, 3-fold, seed 1개</td></tr>
+          <tr><td class="mono">stage1.yaml</td><td>계획서 1단계 Experiment 1. 팀 모델 자리는 주석으로 준비해 둠</td><td>wine_quality · breast_cancer · secom</td></tr>
+          <tr><td class="mono">exp4_synthetic.yaml</td><td>합성 데이터 검증</td><td>synth 5종</td></tr>
+          <tr><td class="mono">exp5_quality.yaml</td><td>불량 탐지, 학습 불균형 (5%, 2%), 시험 결손 (5·10·20%, 변수·센서 그룹)</td><td>제조 5종</td></tr>
+        </tbody>
+      </table></div>
+      <h3>설정 항목</h3>
+      <div class="code"><pre>validation:
+  strategy: stratified     <span class="c"># stratified | official (공식 분할이 있을 때) | ordered (시간 순서)</span>
+  folds: 5
+  seeds: [42, 123, 2026]
+  overrides: {secom: {strategy: ordered}}
+preprocessing:
+  impute: median           <span class="c"># median | mean | none</span>
+  max_missing_rate: null   <span class="c"># 예: 0.5 → 학습 fold 결측률 50% 초과 변수 제거</span>
+imbalance: [null, 0.05, 0.02]          <span class="c"># 학습 데이터 양성 비율</span>
+robustness:
+  - {mode: cell, rate: 0.10}           <span class="c"># 관측 셀 10% 결손</span>
+  - {mode: column, rate: 0.10}         <span class="c"># 변수 10% 통째로 결손</span>
+  - {mode: group, groups: [PS1, PS2]}  <span class="c"># hydraulic 센서 그룹 결손</span></pre></div>
+    </section>
+
+    <section id="storage">
+      <h2>결과 저장</h2>
+      <p class="sub">실험마다 <code>results/&lt;이름&gt;.sqlite</code> 하나가 생깁니다. 테이블은 계획서 10.2의 7개에 결손 시나리오 기록용 <code>scenarios</code>를 더해 8개입니다.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>테이블</th><th>저장 정보</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">datasets</td><td>표본 수, 특성 수, 클래스 분포, 결측률, 데이터 해시</td></tr>
+          <tr><td class="mono">experiments</td><td>설정 원문, 코드 버전(git), 실행 시각, 라이브러리 버전, CPU 수</td></tr>
+          <tr><td class="mono">model_runs</td><td>모델, 선택된 파라미터, HP 탐색 기록, seed, fold, 불균형 비율</td></tr>
+          <tr><td class="mono">metrics</td><td>지표 값. <code>split</code>은 train · val · test, <code>scenario</code>는 clean 또는 결손 시나리오</td></tr>
+          <tr><td class="mono">resources</td><td>학습·추론 시간, CPU 시간, 최대 메모리, 모델 크기, 깊이, 노드 수, 분할 평가 횟수</td></tr>
+          <tr><td class="mono">node_logs</td><td>노드별 정보이득, 탐색 확률, 분할 유형</td></tr>
+          <tr><td class="mono">scenarios</td><td>결손 시나리오별 주입 내역</td></tr>
+          <tr><td class="mono">error_logs</td><td>실패한 단계, 오류 종류, traceback</td></tr>
+        </tbody>
+      </table></div>
+      <p style="margin-top:12px">저장되는 지표는 Macro-F1, Accuracy, Balanced Accuracy, Recall, FNR, FPR, Precision, PR-AUC, ROC-AUC, 혼동행렬(TN·FP·FN·TP), 클래스별 Recall입니다. 리포트는 seed별 평균의 표준편차(학습 안정성)와 Train-Test Gap을 함께 계산합니다.</p>
+      <h3>SQL 예시</h3>
+      <div class="code"><button class="copy" type="button" id="copy-sql">복사</button><pre><span class="c">-- SECOM 시험 FNR 과 검증에서 선택된 파라미터</span>
+SELECT r.model, r.seed, r.fold, r.params, m.value AS test_fnr
+FROM model_runs r JOIN metrics m USING(run_id)
+WHERE r.dataset = 'secom' AND m.split = 'test'
+  AND m.scenario = 'clean' AND m.metric = 'fnr';
+
+<span class="c">-- 모델별 평균 학습시간과 메모리</span>
+SELECT r.dataset, r.model, AVG(s.fit_wall_s), AVG(s.peak_mem_fit_mb)
+FROM model_runs r JOIN resources s USING(run_id)
+GROUP BY 1, 2;</pre></div>
+    </section>
+
+    <section id="smoke">
+      <h2>동작 확인 결과</h2>
+      <p class="sub">smoke 설정(3-fold, seed 42)으로 환경이 끝까지 도는지 확인한 결과입니다. 참고 모델은 sklearn CART(max_depth는 내부 검증으로 3·5·8 중 선택)와 최빈 클래스 예측입니다. 연구 결과가 아니라 동작 확인용 수치입니다.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>데이터셋</th><th>모델</th><th class="num">Macro-F1</th><th class="num">fold 간 편차</th><th class="num">FNR</th><th class="num">PR-AUC</th><th class="num">Train-Test Gap</th><th class="num">노드 수</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">breast_cancer</td><td>sk_cart</td><td class="num">0.9302</td><td class="num">0.0440</td><td class="num">0.1225</td><td class="num">0.9152</td><td class="num">0.0459</td><td class="num">17</td></tr>
+          <tr><td class="mono">hydraulic</td><td>sk_cart</td><td class="num">0.9691</td><td class="num">0.0080</td><td class="num">0.0333</td><td class="num">0.9705</td><td class="num">0.0238</td><td class="num">48</td></tr>
+          <tr><td class="mono">secom</td><td>sk_cart</td><td class="num">0.4911</td><td class="num">0.0140</td><td class="num hi">0.9810</td><td class="num">0.0953</td><td class="num hi">0.1972</td><td class="num">30</td></tr>
+          <tr><td class="mono">secom</td><td class="dim">majority</td><td class="num dim">0.4828</td><td class="num dim">0.0003</td><td class="num dim">1.0000</td><td class="num dim">0.0664</td><td class="num dim">0.0000</td><td class="num dim">1</td></tr>
+          <tr><td class="mono">steel</td><td>sk_cart</td><td class="num">0.7335</td><td class="num">0.0216</td><td class="num dim">—</td><td class="num">0.7272</td><td class="num">0.0881</td><td class="num">120</td></tr>
+          <tr><td class="mono">wine_quality</td><td>sk_cart</td><td class="num">0.7072</td><td class="num">0.0035</td><td class="num">0.4262</td><td class="num">0.6198</td><td class="num">0.0220</td><td class="num">46</td></tr>
+        </tbody>
+      </table></div>
+      <div class="note"><b>SECOM 주의.</b> 기본 CART는 불량의 98%를 놓쳤고, Macro-F1이 최빈 클래스만 예측하는 기준선(0.4828)과 거의 같습니다. Experiment 5에서 핵심적으로 다뤄야 할 데이터셋입니다.</div>
+    </section>
+
+    <section id="decide">
+      <h2>확정 필요 사항</h2>
+      <p class="sub">환경을 만들면서 임시로 정한 기본값입니다. 팀 회의나 교수님 면담에서 정해 주세요. 모두 설정 파일이나 로더 한 곳만 바꾸면 됩니다.</p>
+      <ol class="decide">
+        <li><b>Hydraulic 예측 대상</b>지금은 밸브 이상(밸브 상태 100% 미만) 이진 분류입니다. 냉각기·펌프·어큐뮬레이터 다중 분류 변형도 준비돼 있습니다. 인접 사이클끼리 비슷해서 무작위 분할을 쓰면 성능이 높게 나올 수 있으므로, 시간 순서 분할(<code>ordered</code>)도 같이 보는 것을 권합니다.</li>
+        <li><b>결측 처리 기준</b>기본값은 중앙값 대체이고, 결측률이 높은 변수도 제거하지 않습니다. 원본 결측이 있는 SECOM에서 <code>max_missing_rate</code>를 몇으로 둘지 정해야 합니다.</li>
+        <li><b>Wine Quality 목표</b>지금은 quality ≤5를 불량(양성, 36.7%)으로 둡니다. 문헌에서 흔한 ≥7 고품질 기준은 <code>wine_quality_high</code>로 준비돼 있습니다. 중복 행(1,177개)이 학습·시험 fold에 나뉘어 들어가면 성능이 높게 나올 수 있어 제거 여부도 정해야 합니다.</li>
+        <li><b>합성 데이터 생성 규칙</b>Experiment 4용 생성기는 임시 규칙입니다. 팀원 1의 설계(변수 상호작용, 노이즈 수준, 클래스 비율)로 바꿔야 합니다.</li>
+      </ol>
+    </section>
+
+    <footer>Adaptive SPS 졸업논문 3인 공동 연구 · 공통 평가 환경 v0.1 · 2026-12-01</footer>
+  </main>
+</div>
+
+<script>
+document.querySelectorAll(".copy").forEach(function (btn) {
+  btn.addEventListener("click", function () {
+    var pre = btn.parentElement.querySelector("pre");
+    var text = pre.innerText;
+    function done(msg) { btn.textContent = msg; setTimeout(function () { btn.textContent = "복사"; }, 1500); }
+    function fallback() {
+      var r = document.createRange(); r.selectNodeContents(pre);
+      var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+      done("선택됨 · ⌘C");
+    }
+    try {
+      navigator.clipboard.writeText(text).then(function () { done("복사됨"); }, fallback);
+    } catch (e) { fallback(); }
+  });
+});
+</script>

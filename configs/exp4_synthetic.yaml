@@ -1,0 +1,12 @@
+# Experiment 4: 합성 데이터 (생성 규칙은 팀원 1 설계 확정 후 datasets.make_synthetic 수정)
+experiment:
+  name: exp4_synthetic
+  db: results/exp4_synthetic.sqlite
+datasets: [synth_linear, synth_xor, synth_mixed, synth_imbalanced_xor, synth_noisy]
+models:
+  - name: sk_cart
+    class: sk_cart
+    params: {max_depth: 5, min_samples_leaf: 5}
+validation:
+  folds: 5
+  seeds: [42, 123, 2026]
