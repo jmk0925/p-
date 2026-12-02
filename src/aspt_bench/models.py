@@ -52,9 +52,10 @@ class MajorityClassifier:
 
 
 class SklearnCART:
-    """scikit-learn CART(Entropy). 구현체 차이 확인용 참고 모델(계획서 Experiment 1)."""
+    """scikit-learn CART. 구현체 차이 확인용 참고 모델(계획서 Experiment 1).
+    분할 기준은 팀 구현(CART·SPT·Adaptive·Selective)과 같은 Gini 가 기본이다(팀 결정 ①)."""
 
-    def __init__(self, max_depth=None, min_samples_leaf=1, min_samples_split=2, criterion="entropy",
+    def __init__(self, max_depth=None, min_samples_leaf=1, min_samples_split=2, criterion="gini",
                  random_state=None):
         self.params = dict(max_depth=max_depth, min_samples_leaf=min_samples_leaf,
                            min_samples_split=min_samples_split, criterion=criterion)
@@ -78,10 +79,10 @@ class SklearnCART:
 
 
 class SklearnRF:
-    """Random Forest 참고 모델. n_jobs=1 로 고정해 다른 모델과 자원 측정 조건을 맞춘다."""
+    """Random Forest 참고 모델. n_jobs=1 로 고정해 다른 모델과 자원 측정 조건을 맞춘다. 분할 기준 Gini(팀 결정 ①)."""
 
     def __init__(self, n_estimators=100, max_depth=None, min_samples_leaf=1, max_features="sqrt",
-                 criterion="entropy", random_state=None):
+                 criterion="gini", random_state=None):
         self.params = dict(n_estimators=n_estimators, max_depth=max_depth, min_samples_leaf=min_samples_leaf,
                            max_features=max_features, criterion=criterion)
         self.random_state = random_state

@@ -14,9 +14,11 @@ models:
 validation:
   folds: 5
   seeds: [42, 123, 2026]
-  overrides: {}            # 예: {secom: {strategy: ordered}}
+  overrides:
+    secom: {strategy: forward}   # 팀 결정 ⑧
 preprocessing:
   impute: median
+  max_missing_rate: 0.5          # 팀 결정 ⑥
 imbalance: [null, 0.05, 0.02]          # 학습 데이터 양성 비율만 조절, 시험 데이터 동일
 robustness:
   - {mode: cell, rate: 0.05}

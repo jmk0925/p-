@@ -289,7 +289,7 @@ python3 -m pytest -q                 <span class="c"># 테스트 21개</span>
         <thead><tr><th>이름</th><th>구분</th><th class="num">n</th><th class="num">특성</th><th class="num">클래스</th><th>양성 (개수)</th><th>비고</th></tr></thead>
         <tbody>
           <tr><td class="mono">secom</td><td><span class="tag mfg">제조</span></td><td class="num">1,567</td><td class="num">590</td><td class="num">2</td><td>fail (104)</td><td>원본 결측 4.5%, 타임스탬프 있음</td></tr>
-          <tr><td class="mono">wine_quality</td><td><span class="tag mfg">제조</span></td><td class="num">6,497</td><td class="num">12</td><td class="num">2</td><td>low ≤5 (2,384)</td><td>red/white 통합 + <code>is_red</code>. 중복 행 1,177개. 변형 <code>wine_quality_high</code>(≥7 양성)</td></tr>
+          <tr><td class="mono">wine_quality</td><td><span class="tag mfg">제조</span></td><td class="num">5,320</td><td class="num">12</td><td class="num">2</td><td>low ≤5 (1,988)</td><td>red/white 통합 + <code>is_red</code>. 완전 중복 1,177행 제거(원본 6,497). 변형 <code>wine_quality_high</code>(≥7 양성)</td></tr>
           <tr><td class="mono">steel</td><td><span class="tag mfg">제조</span></td><td class="num">1,941</td><td class="num">27</td><td class="num">7</td><td class="dim">다중 분류</td><td>결함 유형 7종, 정상 클래스 없음</td></tr>
           <tr><td class="mono">seismic_bumps</td><td><span class="tag mfg">제조</span></td><td class="num">2,584</td><td class="num">18</td><td class="num">2</td><td>hazardous (170)</td><td>탄광 진동 위험(6.6%). 범주 a~d → 0~3. 시간 순서, 센서 그룹 3개</td></tr>
           <tr><td class="mono">hydraulic</td><td><span class="tag mfg">제조</span></td><td class="num">2,205</td><td class="num">136</td><td class="num">2</td><td>valve_fault (1,080)</td><td>센서 17종 × 사이클 통계 8개. 부품별 다중 분류 변형 4종 별도</td></tr>
@@ -297,7 +297,7 @@ python3 -m pytest -q                 <span class="c"># 테스트 21개</span>
           <tr><td class="mono">ionosphere</td><td><span class="tag gen">일반</span></td><td class="num">351</td><td class="num">34</td><td class="num">2</td><td>bad (126)</td><td>소표본·다변수</td></tr>
           <tr><td class="mono">sonar</td><td><span class="tag gen">일반</span></td><td class="num">208</td><td class="num">60</td><td class="num">2</td><td>rock (97)</td><td>소표본·고차원</td></tr>
           <tr><td class="mono">qsar_biodeg</td><td><span class="tag gen">일반</span></td><td class="num">1,055</td><td class="num">41</td><td class="num">2</td><td>RB (356)</td><td>분자 기술자 41개</td></tr>
-          <tr><td class="mono">diabetic_retinopathy</td><td><span class="tag gen">일반</span></td><td class="num">1,151</td><td class="num">19</td><td class="num">2</td><td>DR (611)</td><td>질환 클래스를 양성으로 둠(근소한 다수 52.7%)</td></tr>
+          <tr><td class="mono">diabetic_retinopathy</td><td><span class="tag gen">일반</span></td><td class="num">1,151</td><td class="num">19</td><td class="num">2</td><td>DR (611)</td><td>질환 클래스를 양성으로 둠(근소한 다수 53.1%)</td></tr>
         </tbody>
       </table></div>
       <p style="margin-top:12px">Experiment 4용 합성 데이터도 있습니다: <code>synth_linear</code>, <code>synth_xor</code>, <code>synth_mixed</code>, <code>synth_imbalanced_xor</code>, <code>synth_noisy</code>. 지금 들어 있는 것은 임시 생성 규칙입니다.</p>
@@ -378,33 +378,39 @@ GROUP BY 1, 2;</pre></div>
 
     <section id="smoke">
       <h2>동작 확인 결과</h2>
-      <p class="sub">smoke 설정(3-fold, seed 42)으로 환경이 끝까지 도는지 확인한 결과입니다. 참고 모델은 sklearn CART(max_depth는 내부 검증으로 3·5·8 중 선택)와 최빈 클래스 예측입니다. 연구 결과가 아니라 동작 확인용 수치입니다.</p>
+      <p class="sub">smoke 설정(3-fold, seed 42)으로 환경이 끝까지 도는지 확인한 결과입니다. 참고 모델은 sklearn CART(Gini, max_depth는 내부 검증으로 3·5·8 중 선택)와 최빈 클래스 예측입니다. 2026-12-02 공통 기준(Gini, Wine 중복 제거) 반영 후 다시 돌린 값입니다. 연구 결과가 아니라 동작 확인용 수치입니다.</p>
       <div class="table-wrap"><table>
         <thead><tr><th>데이터셋</th><th>모델</th><th class="num">Macro-F1</th><th class="num">fold 간 편차</th><th class="num">FNR</th><th class="num">PR-AUC</th><th class="num">Train-Test Gap</th><th class="num">노드 수</th></tr></thead>
         <tbody>
-          <tr><td class="mono">breast_cancer</td><td>sk_cart</td><td class="num">0.9302</td><td class="num">0.0440</td><td class="num">0.1225</td><td class="num">0.9152</td><td class="num">0.0459</td><td class="num">17</td></tr>
-          <tr><td class="mono">hydraulic</td><td>sk_cart</td><td class="num">0.9691</td><td class="num">0.0080</td><td class="num">0.0333</td><td class="num">0.9705</td><td class="num">0.0238</td><td class="num">48</td></tr>
-          <tr><td class="mono">secom</td><td>sk_cart</td><td class="num">0.4911</td><td class="num">0.0140</td><td class="num hi">0.9810</td><td class="num">0.0953</td><td class="num hi">0.1972</td><td class="num">30</td></tr>
+          <tr><td class="mono">breast_cancer</td><td>sk_cart</td><td class="num">0.9057</td><td class="num">0.0067</td><td class="num">0.1698</td><td class="num">0.9366</td><td class="num">0.0593</td><td class="num">12</td></tr>
+          <tr><td class="mono">hydraulic</td><td>sk_cart</td><td class="num">0.9551</td><td class="num">0.0154</td><td class="num">0.0509</td><td class="num">0.9587</td><td class="num">0.0322</td><td class="num">57</td></tr>
+          <tr><td class="mono">secom</td><td>sk_cart</td><td class="num">0.4851</td><td class="num">0.0118</td><td class="num hi">0.9810</td><td class="num">0.0669</td><td class="num hi">0.2869</td><td class="num">34</td></tr>
           <tr><td class="mono">secom</td><td class="dim">majority</td><td class="num dim">0.4828</td><td class="num dim">0.0003</td><td class="num dim">1.0000</td><td class="num dim">0.0664</td><td class="num dim">0.0000</td><td class="num dim">1</td></tr>
-          <tr><td class="mono">steel</td><td>sk_cart</td><td class="num">0.7335</td><td class="num">0.0216</td><td class="num dim">—</td><td class="num">0.7272</td><td class="num">0.0881</td><td class="num">120</td></tr>
-          <tr><td class="mono">wine_quality</td><td>sk_cart</td><td class="num">0.7072</td><td class="num">0.0035</td><td class="num">0.4262</td><td class="num">0.6198</td><td class="num">0.0220</td><td class="num">46</td></tr>
+          <tr><td class="mono">steel</td><td>sk_cart</td><td class="num">0.7188</td><td class="num">0.0176</td><td class="num dim">—</td><td class="num">0.7008</td><td class="num">0.0785</td><td class="num">98</td></tr>
+          <tr><td class="mono">wine_quality</td><td>sk_cart</td><td class="num">0.7079</td><td class="num">0.0089</td><td class="num">0.3606</td><td class="num">0.6404</td><td class="num">0.0423</td><td class="num">59</td></tr>
         </tbody>
       </table></div>
       <div class="note"><b>SECOM 주의.</b> 기본 CART는 불량의 98%를 놓쳤고, Macro-F1이 최빈 클래스만 예측하는 기준선(0.4828)과 거의 같습니다. Experiment 5에서 핵심적으로 다뤄야 할 데이터셋입니다.</div>
     </section>
 
     <section id="decide">
-      <h2>확정 필요 사항</h2>
-      <p class="sub">환경을 만들면서 임시로 정한 기본값입니다. 팀 회의나 교수님 면담에서 정해 주세요. 모두 설정 파일이나 로더 한 곳만 바꾸면 됩니다.</p>
+      <h2>팀 공통 실험 기준 (2026-12-02 확정)</h2>
+      <p class="sub">모델 간 비교의 공정성, 데이터 누수 방지, 제조 환경의 현실성, 재현성을 근거로 정한 기준입니다. 항목별 근거는 저장소의 <code>docs/DECISIONS.md</code>에 있습니다.</p>
       <ol class="decide">
-        <li><b>Hydraulic 예측 대상</b>지금은 밸브 이상(밸브 상태 100% 미만) 이진 분류입니다. 냉각기·펌프·어큐뮬레이터 다중 분류 변형도 준비돼 있습니다. 인접 사이클끼리 비슷해서 무작위 분할을 쓰면 성능이 높게 나올 수 있으므로, 시간 순서 분할(<code>ordered</code>)도 같이 보는 것을 권합니다.</li>
-        <li><b>결측 처리 기준</b>기본값은 중앙값 대체이고, 결측률이 높은 변수도 제거하지 않습니다. 원본 결측이 있는 SECOM에서 <code>max_missing_rate</code>를 몇으로 둘지 정해야 합니다.</li>
-        <li><b>Wine Quality 목표</b>지금은 quality ≤5를 불량(양성, 36.7%)으로 둡니다. 문헌에서 흔한 ≥7 고품질 기준은 <code>wine_quality_high</code>로 준비돼 있습니다. 중복 행(1,177개)이 학습·시험 fold에 나뉘어 들어가면 성능이 높게 나올 수 있어 제거 여부도 정해야 합니다.</li>
-        <li><b>합성 데이터 생성 규칙</b>Experiment 4용 생성기는 임시 규칙입니다. 팀원 1의 설계(변수 상호작용, 노이즈 수준, 클래스 비율)로 바꿔야 합니다.</li>
+        <li><b>분할 기준 Gini</b>팀 구현 4종과 참고 모델(sklearn CART, RF)을 모두 Gini로 맞췄습니다. Gini가 더 낫다는 판단이 아니라 분할 정책의 효과만 비교하기 위한 통제 조건입니다.</li>
+        <li><b>Wine Quality</b>Red와 White를 합치고 <code>is_red</code>를 넣습니다. quality ≤5를 저품질(양성)로 둡니다. 분할 전에 완전 중복 1,177행을 지워 5,320행(양성 1,988)이 됩니다.</li>
+        <li><b>시간 구간 장애 결손</b>시간 순서 정보가 있는 데이터셋(SECOM, Hydraulic, Seismic Bumps)에만 적용합니다. Wine Quality와 Steel은 빠집니다.</li>
+        <li><b>SECOM</b>학습 fold 결측률 50% 초과 변수를 제거하고, 남은 결측은 학습 fold 중앙값으로 채웁니다. 분할은 과거 구간으로 학습하고 바로 다음 구간으로 시험하는 전진 분할(<code>forward</code>)입니다. 50% 기준은 0.3·0.5·0.7·미적용으로 민감도 분석을 합니다.</li>
+        <li><b>초기 실험 파라미터</b>stage1은 탐색 없이 max_depth 5, min_samples_leaf 2, p 0.2, p_max 0.3, α 0.8, seed 42로 돌립니다. 본실험(실험 1)은 계획서 9.1 범위에서 내부 검증으로 고릅니다.</li>
+      </ol>
+      <h3>아직 정할 것</h3>
+      <ol class="decide">
+        <li><b>Hydraulic 예측 대상</b>지금은 밸브 이상(밸브 상태 100% 미만) 이진 분류입니다. 냉각기·펌프·어큐뮬레이터 다중 분류 변형도 준비돼 있습니다.</li>
+        <li><b>합성 데이터 생성 규칙</b>Experiment 4용 생성기는 임시 규칙입니다. 팀원 1의 설계로 바꿔야 합니다.</li>
       </ol>
     </section>
 
-    <footer>Adaptive SPS 졸업논문 3인 공동 연구 · 공통 평가 환경 v0.1 · 2026-12-01</footer>
+    <footer>Adaptive SPS 졸업논문 3인 공동 연구 · 공통 평가 환경 v0.2 · 2026-12-02</footer>
   </main>
 </div>
 

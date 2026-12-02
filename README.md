@@ -46,13 +46,13 @@ configs/          smoke / stage1 / exp4_synthetic / exp5_quality
 | 이름 | 과제 | 양성(=class 1) | 비고 |
 |---|---|---|---|
 | `secom` | 이진 | fail (104) | 결측 4.5%, 타임스탬프 있음(`ordered` 분할 가능) |
-| `wine_quality` | 이진 | low(<=5) (2,384) | red/white 통합 + `is_red`. 변형 `wine_quality_high`(quality>=7 양성) |
+| `wine_quality` | 이진 | low(<=5) (1,988 / 5,320) | red/white 통합 + `is_red`, 완전 중복 1,177행 제거. 변형 `wine_quality_high`(quality>=7 양성) |
 | `steel` | 7클래스 | — | 결함 유형 분류 |
 | `seismic_bumps` | 이진 | hazardous (170) | 범주 a~d → 0~3, shift W=1/N=0. 시간 순서·센서 그룹 3개(geophone/assessment/bumps) |
 | `hydraulic` | 이진 | valve_fault (1,080) | 센서 17종 × 통계 8개 = 136 특성. `feature_groups` 로 센서 결손 실험 가능 |
 | `hydraulic_{cooler,valve,pump,accumulator}` | 다중 | — | 부품별 상태 분류 |
 | `breast_cancer`, `ionosphere`, `sonar`, `qsar_biodeg` | 이진 | 소수 클래스 | |
-| `diabetic_retinopathy` | 이진 | DR (611, 52.7%) | 질환 클래스를 양성으로 둠(근소한 다수) |
+| `diabetic_retinopathy` | 이진 | DR (611, 53.1%) | 질환 클래스를 양성으로 둠(근소한 다수) |
 | `ai4i`, `aps`, `spambase`, `banknote` | 이진 | | 이전 계획 데이터셋. 보조로 남겨 둠 |
 | `synth_{linear,xor,mixed,imbalanced_xor,noisy}` | 이진 | — | Experiment 4 기본 생성기 (팀원 1 설계로 교체 예정) |
 
@@ -86,6 +86,10 @@ WHERE r.dataset='secom' AND m.split='test' AND m.scenario='clean' AND m.metric='
 SELECT r.dataset, r.model, AVG(s.fit_wall_s), AVG(s.peak_mem_fit_mb)
 FROM model_runs r JOIN resources s USING(run_id) GROUP BY 1, 2;
 ```
+
+## 팀 공통 실험 기준
+
+Gini 통일, Wine 중복 제거, SECOM 전진 시간 분할·결측률 50% 기준 등 결정과 근거: [docs/DECISIONS.md](docs/DECISIONS.md)
 
 ## 학과 서버 · 결과 공유
 

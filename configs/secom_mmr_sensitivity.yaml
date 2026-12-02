@@ -1,0 +1,47 @@
+# SECOM 결측률 제거 기준 민감도 분석 (팀 결정 ⑨)
+# max_missing_rate 를 None / 0.3 / 0.5(기본) / 0.7 로 바꿔, 전처리 기준에 따라 성능과 모델 순위가
+# 얼마나 달라지는지 본다. 모델별 preprocessing 덮어쓰기로 한 번에 실행한다(같은 fold·seed).
+experiment:
+  name: secom_mmr_sensitivity
+  db: results/secom_mmr_sensitivity.sqlite
+
+datasets: [secom]
+
+models:
+  - {name: cart__mmr_none, class: aspt.spt:CART, params: {max_depth: 5, min_samples_leaf: 2}, preprocessing: {max_missing_rate: null}}
+  - {name: cart__mmr_0.3, class: aspt.spt:CART, params: {max_depth: 5, min_samples_leaf: 2}, preprocessing: {max_missing_rate: 0.3}}
+  - {name: cart__mmr_0.5, class: aspt.spt:CART, params: {max_depth: 5, min_samples_leaf: 2}, preprocessing: {max_missing_rate: 0.5}}
+  - {name: cart__mmr_0.7, class: aspt.spt:CART, params: {max_depth: 5, min_samples_leaf: 2}, preprocessing: {max_missing_rate: 0.7}}
+  - {name: spt__mmr_none, class: aspt.spt:SPT, params: {max_depth: 5, min_samples_leaf: 2, p: 0.2}, preprocessing: {max_missing_rate: null}}
+  - {name: spt__mmr_0.3, class: aspt.spt:SPT, params: {max_depth: 5, min_samples_leaf: 2, p: 0.2}, preprocessing: {max_missing_rate: 0.3}}
+  - {name: spt__mmr_0.5, class: aspt.spt:SPT, params: {max_depth: 5, min_samples_leaf: 2, p: 0.2}, preprocessing: {max_missing_rate: 0.5}}
+  - {name: spt__mmr_0.7, class: aspt.spt:SPT, params: {max_depth: 5, min_samples_leaf: 2, p: 0.2}, preprocessing: {max_missing_rate: 0.7}}
+  - {name: adaptive_spt__mmr_none, class: aspt.spt:AdaptiveSPT, params: {max_depth: 5, min_samples_leaf: 2, p_max: 0.3}, preprocessing: {max_missing_rate: null}}
+  - {name: adaptive_spt__mmr_0.3, class: aspt.spt:AdaptiveSPT, params: {max_depth: 5, min_samples_leaf: 2, p_max: 0.3}, preprocessing: {max_missing_rate: 0.3}}
+  - {name: adaptive_spt__mmr_0.5, class: aspt.spt:AdaptiveSPT, params: {max_depth: 5, min_samples_leaf: 2, p_max: 0.3}, preprocessing: {max_missing_rate: 0.5}}
+  - {name: adaptive_spt__mmr_0.7, class: aspt.spt:AdaptiveSPT, params: {max_depth: 5, min_samples_leaf: 2, p_max: 0.3}, preprocessing: {max_missing_rate: 0.7}}
+  - {name: selective_spt__mmr_none, class: aspt.spt:SelectiveSPT, params: {max_depth: 5, min_samples_leaf: 2, p: 0.2, alpha: 0.8}, preprocessing: {max_missing_rate: null}}
+  - {name: selective_spt__mmr_0.3, class: aspt.spt:SelectiveSPT, params: {max_depth: 5, min_samples_leaf: 2, p: 0.2, alpha: 0.8}, preprocessing: {max_missing_rate: 0.3}}
+  - {name: selective_spt__mmr_0.5, class: aspt.spt:SelectiveSPT, params: {max_depth: 5, min_samples_leaf: 2, p: 0.2, alpha: 0.8}, preprocessing: {max_missing_rate: 0.5}}
+  - {name: selective_spt__mmr_0.7, class: aspt.spt:SelectiveSPT, params: {max_depth: 5, min_samples_leaf: 2, p: 0.2, alpha: 0.8}, preprocessing: {max_missing_rate: 0.7}}
+
+validation:
+  strategy: forward
+  folds: 5
+  seeds: [42, 123, 2026]
+  inner_val_size: 0.2
+  selection_metric: macro_f1
+
+preprocessing:
+  impute: median
+  max_missing_rate: 0.5
+  drop_constant: true
+  add_indicator: false
+
+imbalance: [null]
+robustness: []
+
+monitoring:
+  peak_memory: false
+  node_logs: false
+  train_metrics: true

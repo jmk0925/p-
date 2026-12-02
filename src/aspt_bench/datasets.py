@@ -7,7 +7,7 @@
 * 이진 분류는 항상 ``class_names[1]`` 이 양성(불량/고장/소수 클래스)이다.
 
 제조 데이터는 불량·고장 클래스를, 일반 데이터는 소수 클래스를 양성으로 둔다.
-예외: diabetic_retinopathy 는 질환(DR) 클래스를 양성으로 두며 52.7% 로 근소한 다수다.
+예외: diabetic_retinopathy 는 질환(DR) 클래스를 양성으로 두며 53.1% 로 근소한 다수다.
 
 계획 데이터셋(PLAN_DATASETS)은 2026-12 변경본 기준이다. 이전 계획의 ai4i·aps·spambase·banknote 로더는
 보조 데이터셋으로 레지스트리에 남겨 두었다(원본이 data/raw 에 있을 때만 로드 가능).
@@ -248,8 +248,12 @@ def _read_arff(path: Path) -> pd.DataFrame:
 def _wine(target: str) -> Callable[[], Dataset]:
     """Wine Quality(red 1,599 + white 4,898). 품질 점수(0~10, 실제 3~9)를 이진 목표로 바꾼다.
 
-    target="low"  : quality <= 5 를 불량(양성)으로 본다(기본, 2,384건 36.7%).
-    target="high" : quality >= 7 을 양성으로 본다(문헌에서 흔한 '고품질' 이진화, 1,277건 19.7%).
+    target="low"  : quality <= 5 를 저품질(양성)으로 본다(기본). 연구 목적상 정의한 기준이며 공식 불량 기준이 아니다.
+    target="high" : quality >= 7 을 양성으로 본다(문헌에서 흔한 '고품질' 이진화).
+
+    완전 중복 행(입력 11개 + is_red + quality 가 모두 같은 행) 1,177개는 이진화·분할 전에 제거한다
+    (6,497 → 5,320). 같은 표본이 학습·시험 fold 에 동시에 들어가 일반화 성능이 과대평가되는 것을 막기 위한
+    연구상 선택이다(팀 결정 ④, docs/DECISIONS.md). 원본 CSV 는 그대로 둔다.
     """
 
     def load() -> Dataset:
@@ -258,15 +262,16 @@ def _wine(target: str) -> Callable[[], Dataset]:
         white = pd.read_csv(d / "winequality-white.csv", sep=";")
         red["is_red"], white["is_red"] = 1.0, 0.0
         df = pd.concat([red, white], ignore_index=True)
+        df = df.drop_duplicates(keep="first").reset_index(drop=True)
         q = df.pop("quality")
         X = df.astype(np.float64)
         X.columns = _clean_names(X.columns)
         if target == "low":
             y, names, pos = _binary(q <= 5, True, "ok(>=6)", "low(<=5)")
-            name, desc = "wine_quality", "와인 품질 불량(quality<=5) 이진 분류. red/white 통합, is_red 변수 추가."
+            name, desc = "wine_quality", "와인 저품질(quality<=5) 이진 분류. red/white 통합, is_red 변수 추가, 완전 중복 제거(5,320행)."
         else:
             y, names, pos = _binary(q >= 7, True, "normal(<=6)", "high(>=7)")
-            name, desc = "wine_quality_high", "와인 고품질(quality>=7) 이진 분류. red/white 통합."
+            name, desc = "wine_quality_high", "와인 고품질(quality>=7) 이진 분류. red/white 통합, 완전 중복 제거."
         return Dataset(name, X, y, names, pos, "manufacturing", desc)
 
     return load
@@ -334,7 +339,7 @@ def _load_diabetic_retinopathy() -> Dataset:
     X = df.astype(np.float64)
     X.columns = cols
     return Dataset("diabetic_retinopathy", X, y, names, pos, "general",
-                   "Messidor 안저 영상 특성으로 당뇨망막병증 여부 분류(DR 양성, 52.7%).")
+                   "Messidor 안저 영상 특성으로 당뇨망막병증 여부 분류(DR 양성, 53.1%).")
 
 
 name_dir = {"ionosphere": "ionosphere", "sonar": "sonar", "spambase": "spambase", "banknote": "banknote"}

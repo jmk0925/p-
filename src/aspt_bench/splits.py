@@ -4,13 +4,16 @@ strategy
 * stratified : 층화 K-Fold (shuffle, seed 별로 다른 분할) — 기본값
 * official   : 데이터셋이 제공하는 공식 train/test (현재 계획 데이터셋에는 없음, 보조 aps). fold 1개
 * ordered    : 시간·사이클 순서대로 연속 구간 K-Fold (SECOM 시각, Hydraulic 사이클 순서).
-               seed 와 무관하게 동일. 인접 표본 간 정보 누설을 줄이는 용도.
+               seed 와 무관하게 동일. 인접 표본 간 정보 누설을 줄이는 용도. 미래 구간도 학습에 들어간다.
+* forward    : 전진(expanding window) 시간 분할. fold k 는 시간상 앞의 모든 구간으로 학습하고 바로 다음
+               구간으로 시험한다(TimeSeriesSplit). 과거 데이터로 이후 제품을 예측하는 실제 제조 환경을
+               반영한다(팀 결정 ⑧, SECOM). seed 와 무관하게 동일.
 """
 
 from __future__ import annotations
 
 import numpy as np
-from sklearn.model_selection import KFold, StratifiedKFold, train_test_split
+from sklearn.model_selection import KFold, StratifiedKFold, TimeSeriesSplit, train_test_split
 
 from .datasets import DATA_ROOT, Dataset
 
@@ -33,6 +36,11 @@ def _make_folds(ds: Dataset, strategy: str, n_folds: int, seed: int) -> list[Fol
         for tr_pos, te_pos in KFold(n_splits=n_folds, shuffle=False).split(order):
             folds.append((np.sort(order[tr_pos]), np.sort(order[te_pos])))
         return folds
+    if strategy == "forward":
+        if ds.order is None:
+            raise ValueError(f"{ds.name}: 시간 순서 정보가 없어 forward 분할을 할 수 없음")
+        return [(np.sort(ds.order[tr]), np.sort(ds.order[te]))
+                for tr, te in TimeSeriesSplit(n_splits=n_folds).split(ds.order)]
     raise ValueError(f"unknown split strategy: {strategy}")
 
 

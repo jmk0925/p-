@@ -56,12 +56,16 @@ def expand_scenarios(specs: list[dict], ds) -> list[dict]:
 
     {mode: cell, rates: [0.05, 0.1]}  → rate 별 시나리오
     {mode: group, each: true}         → 데이터셋의 센서 그룹마다 하나씩
+    block 은 시간 순서 정보(ds.order)가 있는 데이터셋에만 적용한다. 시간 정보가 없으면 연속된 행을 지워도
+    '시간 구간 장애'로 해석할 근거가 없기 때문이다(팀 결정 ⑤).
     """
     out: list[dict] = []
     for sp in specs or []:
         sp = dict(sp)
         if sp.get("mode") not in MODES:
             raise ValueError(f"unknown missing mode: {sp.get('mode')} (가능: {', '.join(MODES)})")
+        if sp["mode"] == "block" and getattr(ds, "order", None) is None:
+            continue
         if sp["mode"] == "group":
             if not ds.feature_groups:
                 continue

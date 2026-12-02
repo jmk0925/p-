@@ -9,10 +9,10 @@ from aspt_bench.models import check_model_contract
 from aspt_bench.runner import run_experiment
 from aspt_bench.splits import subsample_minority
 
-EXPECTED_N = {"secom": 1567, "wine_quality": 6497, "steel": 1941, "seismic_bumps": 2584, "hydraulic": 2205,
+EXPECTED_N = {"secom": 1567, "wine_quality": 5320, "steel": 1941, "seismic_bumps": 2584, "hydraulic": 2205,
               "breast_cancer": 569, "ionosphere": 351, "sonar": 208, "qsar_biodeg": 1055,
               "diabetic_retinopathy": 1151}
-POSITIVE_IS_MAJORITY = {"diabetic_retinopathy"}  # 질환(DR) 클래스가 52.7% 로 근소한 다수
+POSITIVE_IS_MAJORITY = {"diabetic_retinopathy"}  # 질환(DR) 클래스가 53.1% 로 근소한 다수
 
 
 @pytest.mark.parametrize("name", PLAN_DATASETS)
@@ -188,3 +188,44 @@ def test_team_cart_matches_sklearn_gini():
     ours = CART(max_depth=5, min_samples_leaf=2, random_state=0).fit(X[tr], y[tr]).predict(X[te])
     ref = DecisionTreeClassifier(max_depth=5, min_samples_leaf=2, random_state=0).fit(X[tr], y[tr]).predict(X[te])
     assert (ours == ref).mean() > 0.97
+
+
+# --------------------------------------------------------------------------- 팀 공통 실험 기준 (docs/DECISIONS.md)
+def test_wine_dedup_before_split():
+    ds = load_dataset("wine_quality")
+    full = ds.X.assign(_y=ds.y)
+    assert not full.duplicated().any()            # ④ 완전 중복 제거
+    assert ds.X["is_red"].sum() == 1359           # red 1,599 → 1,359 (중복 제거 후)
+    assert (ds.y == 1).sum() == 1988              # ③ quality <= 5
+
+
+def test_forward_split_trains_on_past_only():
+    ds = load_dataset("secom")
+    rank = np.empty(ds.n_samples, dtype=int)
+    rank[ds.order] = np.arange(ds.n_samples)
+    folds = get_folds(ds, "forward", 5, 0, cache=False)
+    assert len(folds) == 5
+    for tr, te in folds:
+        assert rank[tr].max() < rank[te].min()      # ⑧ 학습은 모두 시험 구간보다 과거
+        assert (ds.y[te] == 1).sum() > 0             # 시험 구간마다 불량 표본 존재
+
+
+def test_block_skipped_without_time_order():
+    spec = [{"mode": "block", "rate": 0.1}]
+    assert expand_scenarios(spec, load_dataset("wine_quality")) == []   # ⑤
+    assert len(expand_scenarios(spec, load_dataset("secom"))) == 1
+
+
+def test_reference_models_use_gini():
+    from aspt_bench.models import SklearnCART, SklearnRF
+
+    assert SklearnCART().params["criterion"] == "gini"   # ①
+    assert SklearnRF().params["criterion"] == "gini"
+
+
+def test_max_missing_rate_drops_by_train_fold():
+    ds = load_dataset("secom")
+    tr, _ = get_folds(ds, "forward", 5, 0, cache=False)[-1]
+    pp = Preprocessor(max_missing_rate=0.5).fit(ds.X.iloc[tr])
+    kept_rate = ds.X.iloc[tr][pp.columns_].isna().mean()
+    assert (kept_rate <= 0.5).all() and len(pp.columns_) < ds.n_features   # ⑥

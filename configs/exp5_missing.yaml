@@ -25,10 +25,12 @@ validation:
   strategy: stratified
   folds: 5
   seeds: [42, 123, 2026]
-  overrides: {}            # 예: {secom: {strategy: ordered}}
+  overrides:
+    secom: {strategy: forward}   # 팀 결정 ⑧
 
 preprocessing:
   impute: median
+  max_missing_rate: 0.5          # 팀 결정 ⑥
 
 robustness:
   - {mode: cell, rates: [0.05, 0.10, 0.20, 0.30, 0.50]}     # 계획서 5·10·20% + 고결손 확장

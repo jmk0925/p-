@@ -1,4 +1,7 @@
-# 1단계(계획서 8장): Wine Quality · Breast Cancer · SECOM (AI4I → Wine Quality 교체 반영), Experiment 1 기본 비교
+# 1단계(계획서 8장) 초기 실험: Wine Quality · Breast Cancer · SECOM
+# 팀 공통 실험 기준(docs/DECISIONS.md) 반영:
+#   ① 분할 기준 Gini 통일  ⑥ 결측률 50% 초과 변수 제거  ⑦ 학습 fold 중앙값 대체
+#   ⑧ SECOM 전진 시간 분할  ⑩ 초기 실험은 고정 파라미터 (하이퍼파라미터 탐색 없음)
 experiment:
   name: stage1_baseline
   db: results/stage1.sqlite
@@ -6,51 +9,42 @@ experiment:
 datasets: [wine_quality, breast_cancer, secom]
 
 models:
-  # --- 자체 구현체 (src/aspt/spt.py, 02_SPT_Baseline.ipynb 에서 추출. 분할 기준 Gini)
+  # --- 자체 구현체 (src/aspt/spt.py, 02_SPT_Baseline.ipynb 에서 추출, Gini)
   - name: cart
     class: aspt.spt:CART
-    params: {max_depth: 5, min_samples_leaf: 5}
-    param_grid: {max_depth: [3, 5, 8], min_samples_leaf: [2, 5, 10]}
+    params: {max_depth: 5, min_samples_leaf: 2, min_samples_split: 2}
   - name: spt
     class: aspt.spt:SPT
-    params: {max_depth: 5, min_samples_leaf: 5, p: 0.2}
-    param_grid: {max_depth: [3, 5, 8], min_samples_leaf: [2, 5, 10], p: [0.1, 0.2, 0.3]}
+    params: {max_depth: 5, min_samples_leaf: 2, min_samples_split: 2, p: 0.2}
   - name: adaptive_spt
     class: aspt.spt:AdaptiveSPT
-    params: {max_depth: 5, min_samples_leaf: 5, p_max: 0.3}
-    param_grid: {max_depth: [3, 5, 8], min_samples_leaf: [2, 5, 10], p_max: [0.1, 0.2, 0.3]}
+    params: {max_depth: 5, min_samples_leaf: 2, min_samples_split: 2, p_max: 0.3, epsilon: 1.0e-6}
   - name: selective_spt
     class: aspt.spt:SelectiveSPT
-    params: {max_depth: 5, min_samples_leaf: 5, p: 0.2, alpha: 0.8}
-    param_grid: {max_depth: [3, 5, 8], min_samples_leaf: [2, 5, 10], p: [0.1, 0.2, 0.3]}
+    params: {max_depth: 5, min_samples_leaf: 2, min_samples_split: 2, p: 0.2, alpha: 0.8}
   # - name: combined_spt           # 아직 구현 전
   #   class: aspt.spt:CombinedSPT
-  #   params: {max_depth: 5, min_samples_leaf: 5, p_max: 0.2, alpha: 0.8}
 
   # --- 참고 모델
-  - name: sk_cart
+  - name: sk_cart                  # sklearn CART (Gini), 구현체 차이 확인용
     class: sk_cart
-    params: {max_depth: 5, min_samples_leaf: 5}
-    param_grid: {max_depth: [3, 5, 8], min_samples_leaf: [2, 5, 10]}
-  - name: sk_cart_gini             # 자체 CART 와 같은 Gini 기준 (구현 검증용)
-    class: sk_cart
-    params: {max_depth: 5, min_samples_leaf: 5, criterion: gini}
-    param_grid: {max_depth: [3, 5, 8], min_samples_leaf: [2, 5, 10]}
+    params: {max_depth: 5, min_samples_leaf: 2, min_samples_split: 2}
   - name: sk_rf
     class: sk_rf
     params: {n_estimators: 100}
 
 validation:
-  strategy: stratified      # stratified | official | ordered
+  strategy: stratified
   folds: 5
-  seeds: [42, 123, 2026]
-  inner_val_size: 0.2       # 학습 fold 내부 검증 비율(HP 선택 전용)
+  seeds: [42]                      # ⑩ 초기 실험 seed
+  inner_val_size: 0.2
   selection_metric: macro_f1
-  overrides: {}             # 예: {secom: {strategy: ordered}}
+  overrides:
+    secom: {strategy: forward}     # ⑧ 과거 구간으로 학습, 다음 구간으로 시험
 
 preprocessing:
-  impute: median            # median | mean | none
-  max_missing_rate: null    # 예: 0.5 → 학습 fold 결측률 50% 초과 변수 제거
+  impute: median                   # ⑦ 학습 fold 중앙값
+  max_missing_rate: 0.5            # ⑥ 학습 fold 결측률 50% 초과 변수 제거 (원본 결측은 SECOM 에만 있음)
   drop_constant: true
   add_indicator: false
 
