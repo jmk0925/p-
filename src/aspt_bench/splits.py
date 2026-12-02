@@ -65,9 +65,18 @@ def get_folds(ds: Dataset, strategy: str = "stratified", n_folds: int = 5, seed:
     return folds
 
 
-def inner_split(y_train: np.ndarray, val_size: float = 0.2, seed: int = 0) -> Fold:
-    """하이퍼파라미터 선택용 학습 fold 내부 검증 분할(위치 인덱스 반환)."""
+def inner_split(y_train: np.ndarray, val_size: float = 0.2, seed: int = 0,
+                time_rank: np.ndarray | None = None) -> Fold:
+    """하이퍼파라미터 선택용 학습 fold 내부 검증 분할(위치 인덱스 반환).
+
+    time_rank 가 주어지면(시간 순서 분할) 학습 fold 안에서도 시간 순서를 지킨다:
+    가장 늦은 val_size 비율을 검증, 나머지 과거를 학습으로 쓴다(팀 결정 ⑧). 아니면 층화 무작위 분할.
+    """
     idx = np.arange(len(y_train))
+    if time_rank is not None:
+        order = np.argsort(time_rank, kind="stable")
+        n_val = max(1, int(round(len(idx) * val_size)))
+        return np.sort(order[:-n_val]), np.sort(order[-n_val:])
     counts = np.bincount(y_train)
     stratify = y_train if counts[counts > 0].min() >= 2 else None
     fit_idx, val_idx = train_test_split(idx, test_size=val_size, random_state=seed, stratify=stratify)

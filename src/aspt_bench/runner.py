@@ -104,12 +104,13 @@ def _predict(model, X: np.ndarray, K: int):
     return pred, proba
 
 
-def _select_params(spec: dict, X_train, y_train, ds, pp_cfg, sel_metric, val_size, seed, mseed):
-    """학습 fold 내부 검증 분할에서 param_grid 를 탐색한다."""
+def _select_params(spec: dict, X_train, y_train, ds, pp_cfg, sel_metric, val_size, seed, mseed,
+                   time_rank=None):
+    """학습 fold 내부 검증 분할에서 param_grid 를 탐색한다. time_rank 가 있으면 시간 순서 내부 검증."""
     grid = spec.get("param_grid")
     if not grid:
         return dict(spec["params"]), None, []
-    fit_idx, val_idx = inner_split(y_train, val_size, seed)
+    fit_idx, val_idx = inner_split(y_train, val_size, seed, time_rank)
     Xf, Xv = X_train.iloc[fit_idx], X_train.iloc[val_idx]
     pp = Preprocessor.from_config(pp_cfg).fit(Xf)
     Af, Av = pp.transform(Xf), pp.transform(Xv)
@@ -141,8 +142,14 @@ def run_single(store: Storage, exp_id: int, cfg: dict, ds, spec: dict, seed: int
     )
     stage = "hp_search"
     try:
+        time_rank = None
+        if strategy in ("forward", "ordered") and ds.order is not None:
+            rank = np.empty(ds.n_samples, dtype=np.int64)
+            rank[ds.order] = np.arange(ds.n_samples)
+            time_rank = rank[tr_idx]          # 시간 분할이면 내부 검증도 시간 순서 보존
         params, val_score, hp_results = _select_params(
-            spec, X_tr, y_tr, ds, pp_cfg, val_cfg["selection_metric"], val_cfg["inner_val_size"], seed, mseed)
+            spec, X_tr, y_tr, ds, pp_cfg, val_cfg["selection_metric"], val_cfg["inner_val_size"], seed, mseed,
+            time_rank)
 
         stage = "preprocess"
         pp = Preprocessor.from_config(pp_cfg).fit(X_tr)

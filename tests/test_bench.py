@@ -229,3 +229,11 @@ def test_max_missing_rate_drops_by_train_fold():
     pp = Preprocessor(max_missing_rate=0.5).fit(ds.X.iloc[tr])
     kept_rate = ds.X.iloc[tr][pp.columns_].isna().mean()
     assert (kept_rate <= 0.5).all() and len(pp.columns_) < ds.n_features   # ⑥
+
+
+def test_inner_split_keeps_time_order_for_forward():
+    from aspt_bench.splits import inner_split
+
+    rank = np.array([5, 0, 9, 3, 7, 1, 8, 2, 6, 4])
+    fit, val = inner_split(np.zeros(10, dtype=int), 0.2, 0, time_rank=rank)
+    assert rank[fit].max() < rank[val].min() and len(val) == 2   # ⑧ 내부 검증도 과거→이후
