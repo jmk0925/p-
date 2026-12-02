@@ -1,0 +1,65 @@
+# Experiment 1: 계획 데이터셋 10종 전체에서 기본 성능 비교 (모델 구성은 stage1 과 같음)
+# 데이터셋별로 독립 집계하고, 모델 간 비교는 데이터셋별 순위와 Friedman 검정으로 한다.
+experiment:
+  name: exp1_all
+  db: results/exp1_all.sqlite
+
+datasets: [secom, wine_quality, steel, seismic_bumps, hydraulic,
+           breast_cancer, ionosphere, sonar, qsar_biodeg, diabetic_retinopathy]
+
+models:
+  # --- 자체 구현체 (src/aspt/spt.py, 02_SPT_Baseline.ipynb 에서 추출. 분할 기준 Gini)
+  - name: cart
+    class: aspt.spt:CART
+    params: {max_depth: 5, min_samples_leaf: 5}
+    param_grid: {max_depth: [3, 5, 8], min_samples_leaf: [2, 5, 10]}
+  - name: spt
+    class: aspt.spt:SPT
+    params: {max_depth: 5, min_samples_leaf: 5, p: 0.2}
+    param_grid: {max_depth: [3, 5, 8], min_samples_leaf: [2, 5, 10], p: [0.1, 0.2, 0.3]}
+  - name: adaptive_spt
+    class: aspt.spt:AdaptiveSPT
+    params: {max_depth: 5, min_samples_leaf: 5, p_max: 0.3}
+    param_grid: {max_depth: [3, 5, 8], min_samples_leaf: [2, 5, 10], p_max: [0.1, 0.2, 0.3]}
+  - name: selective_spt
+    class: aspt.spt:SelectiveSPT
+    params: {max_depth: 5, min_samples_leaf: 5, p: 0.2, alpha: 0.8}
+    param_grid: {max_depth: [3, 5, 8], min_samples_leaf: [2, 5, 10], p: [0.1, 0.2, 0.3]}
+  # - name: combined_spt           # 아직 구현 전
+  #   class: aspt.spt:CombinedSPT
+  #   params: {max_depth: 5, min_samples_leaf: 5, p_max: 0.2, alpha: 0.8}
+
+  # --- 참고 모델
+  - name: sk_cart
+    class: sk_cart
+    params: {max_depth: 5, min_samples_leaf: 5}
+    param_grid: {max_depth: [3, 5, 8], min_samples_leaf: [2, 5, 10]}
+  - name: sk_cart_gini             # 자체 CART 와 같은 Gini 기준 (구현 검증용)
+    class: sk_cart
+    params: {max_depth: 5, min_samples_leaf: 5, criterion: gini}
+    param_grid: {max_depth: [3, 5, 8], min_samples_leaf: [2, 5, 10]}
+  - name: sk_rf
+    class: sk_rf
+    params: {n_estimators: 100}
+
+validation:
+  strategy: stratified      # stratified | official | ordered
+  folds: 5
+  seeds: [42, 123, 2026]
+  inner_val_size: 0.2       # 학습 fold 내부 검증 비율(HP 선택 전용)
+  selection_metric: macro_f1
+  overrides: {}             # 예: {secom: {strategy: ordered}}
+
+preprocessing:
+  impute: median            # median | mean | none
+  max_missing_rate: null    # 예: 0.5 → 학습 fold 결측률 50% 초과 변수 제거
+  drop_constant: true
+  add_indicator: false
+
+imbalance: [null]
+robustness: []
+
+monitoring:
+  peak_memory: true
+  node_logs: true
+  train_metrics: true
