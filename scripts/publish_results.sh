@@ -55,7 +55,14 @@ if [ -f "$DB" ] && [ -f "$REPORT/robustness.csv" ]; then
   "$PY" scripts/export_dashboard.py "$DB" "$OUT/dashboard" >/dev/null && echo "대시보드용 CSV 생성: $OUT/dashboard"
 fi
 if [ "${WITH_DB:-0}" = 1 ] && [ -f "$DB" ]; then
-  gzip -9 -c "$DB" > "$OUT/$NAME.sqlite.gz"
+  # 컴퓨터 이름(host)은 공개 저장소에 올리지 않는다: 사본에서 지운 뒤 압축
+  TMPDB=$(mktemp)
+  "${PYTHON:-python3}" - "$DB" "$TMPDB" <<'PY'
+import shutil, sqlite3, sys
+shutil.copy(sys.argv[1], sys.argv[2])
+con = sqlite3.connect(sys.argv[2]); con.execute("UPDATE experiments SET host=NULL"); con.commit(); con.close()
+PY
+  gzip -9 -c "$TMPDB" > "$OUT/$NAME.sqlite.gz"; rm -f "$TMPDB"
   SZ=$(wc -c < "$OUT/$NAME.sqlite.gz")
   if [ "$SZ" -gt 95000000 ]; then
     rm "$OUT/$NAME.sqlite.gz"; echo "SQLite 압축본이 95MB를 넘어 올리지 않습니다 ($SZ bytes)."
