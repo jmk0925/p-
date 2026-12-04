@@ -268,3 +268,18 @@ def test_threshold_tuning_adds_separate_results(tmp_path):
     # 기본(0.5) 결과는 그대로 남는다
     assert con.execute("SELECT count(*) FROM metrics WHERE scenario='clean' AND split='test' "
                        "AND metric='macro_f1'").fetchone()[0] == 2
+
+
+def test_pairwise_tests_report_p_values():
+    import pandas as pd
+    from aspt_bench.report import pairwise_tests
+
+    rows = []
+    for i, d in enumerate("abcdefgh"):
+        for m, v, sd in [("cart", 0.70 + i * 0.01, 0.01), ("spt", 0.68 + i * 0.01, 0.02), ("sk_rf", 0.9, 0.0)]:
+            rows.append({"dataset": d, "model": m, "metric": "macro_f1", "scenario": "clean", "imbalance": "none",
+                         "mean": v, "std_seed": sd})
+    pw = pairwise_tests(pd.DataFrame(rows))
+    assert len(pw) == 1 and set(pw[["model_a", "model_b"]].iloc[0]) == {"cart", "spt"}
+    r = pw.iloc[0]
+    assert r.a_higher == 8 and r.a_lower_std == 8 and 0 < r.p_mean < 0.05

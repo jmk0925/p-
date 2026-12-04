@@ -83,6 +83,38 @@ def rank_table(summary: pd.DataFrame, metric: str = "macro_f1", higher_is_better
     return mat, ranks, friedman
 
 
+def pairwise_tests(summary: pd.DataFrame, metric: str = "macro_f1", exclude: set[str] | None = REFERENCE_MODELS):
+    """단일 트리 쌍별 Wilcoxon 부호 순위 검정 (데이터셋 단위, 보정 전 p).
+
+    성능(mean)이 더 높은 데이터셋 수와, seed 간 편차(std_seed)가 더 작은 데이터셋 수를 함께 보고한다.
+    """
+    from itertools import combinations
+
+    from scipy.stats import wilcoxon
+
+    s = summary[(summary.metric == metric) & (summary.scenario == "clean") & (summary.imbalance == "none")]
+    if exclude:
+        s = s[~s.model.isin(exclude)]
+    mean = s.pivot(index="dataset", columns="model", values="mean").dropna()
+    sd = s.pivot(index="dataset", columns="model", values="std_seed").reindex(mean.index)
+    rows = []
+    if len(mean) < 3:
+        return pd.DataFrame(rows)
+
+    def _p(x, y):
+        d = (x - y).dropna()
+        return float(wilcoxon(d).pvalue) if len(d) >= 3 and (d != 0).any() else float("nan")
+
+    for a, b in combinations(sorted(mean.columns), 2):
+        d = mean[a] - mean[b]
+        e = (sd[a] - sd[b]).dropna()
+        rows.append({"model_a": a, "model_b": b, "n_datasets": len(d),
+                     "a_higher": int((d > 0).sum()), "mean_diff": float(d.mean()), "p_mean": _p(mean[a], mean[b]),
+                     "a_lower_std": int((e < 0).sum()) if len(e) else np.nan,
+                     "p_std_seed": _p(sd[a], sd[b]) if len(e) else np.nan})
+    return pd.DataFrame(rows)
+
+
 def _fmt(mean, std):
     if pd.isna(mean):
         return "—"
@@ -130,6 +162,12 @@ def write_report(db: str | Path, out_dir: str | Path | None = None, experiment_i
                      f"({fried['n_datasets']} datasets × {fried['n_models']} models)")
     else:
         lines.append("Friedman: 데이터셋·모델이 각각 3개 이상일 때 계산")
+    pw = pairwise_tests(summ)
+    if len(pw):
+        pw.to_csv(out / "pairwise_tests.csv", index=False)
+        lines += ["", "## 단일 트리 쌍별 비교 (Wilcoxon 부호 순위 검정, 데이터셋 단위, 다중 비교 보정 전)", "",
+                  "a_higher: A의 Macro-F1이 더 높은 데이터셋 수 / a_lower_std: A의 seed 간 편차가 더 작은 데이터셋 수", "",
+                  pw.round(4).to_markdown(index=False)]
     thr = summ[(summ.scenario == "clean_thr") & summ.metric.isin(["macro_f1", "fnr", "recall", "threshold"])]
     if len(thr):
         base = summ[(summ.scenario == "clean") & summ.metric.isin(["macro_f1", "fnr", "recall"])].assign(scenario="0.5")
