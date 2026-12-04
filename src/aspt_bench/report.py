@@ -61,8 +61,15 @@ def summarize_resources(runs: pd.DataFrame, res: pd.DataFrame) -> pd.DataFrame:
     return df.groupby(["dataset", "model", "imbalance"])[cols].mean().reset_index()
 
 
-def rank_table(summary: pd.DataFrame, metric: str = "macro_f1", higher_is_better: bool = True):
+# 단일 트리 연구: 앙상블은 성능 상한을 보여 주는 참고 모델로만 보고하고 순위·검정에서 뺀다.
+REFERENCE_MODELS = {"sk_rf", "rf", "rf_impute"}
+
+
+def rank_table(summary: pd.DataFrame, metric: str = "macro_f1", higher_is_better: bool = True,
+               exclude: set[str] | None = REFERENCE_MODELS):
     s = summary[(summary.metric == metric) & (summary.scenario == "clean") & (summary.imbalance == "none")]
+    if exclude:
+        s = s[~s.model.isin(exclude)]
     mat = s.pivot(index="dataset", columns="model", values="mean")
     ranks = mat.rank(axis=1, ascending=not higher_is_better)
     friedman = None
@@ -114,7 +121,9 @@ def write_report(db: str | Path, out_dir: str | Path | None = None, experiment_i
                 f"| {_fmt(pr['mean'], np.nan) if pr is not None else '—'} "
                 f"| {_fmt(gap['mean'], np.nan) if gap is not None else '—'} | {t:.3f} | {nn:.0f} |")
         lines.append("")
-    lines += ["## 데이터셋별 Macro-F1 순위 (1=최고)", "", ranks.round(2).to_markdown() if len(ranks) else "—", "",
+    ref = sorted(set(clean.model) & REFERENCE_MODELS)
+    lines += ["## 데이터셋별 Macro-F1 순위 (1=최고, 단일 트리만)", "",
+              f"참고 모델({', '.join(ref)})은 순위와 Friedman 검정에서 제외했다." if ref else "", "", ranks.round(2).to_markdown() if len(ranks) else "—", "",
               f"평균 순위: {ranks.mean().round(2).to_dict()}", ""]
     if fried:
         lines.append(f"Friedman: χ²={fried['statistic']:.3f}, p={fried['p_value']:.4f} "

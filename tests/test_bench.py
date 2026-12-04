@@ -237,3 +237,15 @@ def test_inner_split_keeps_time_order_for_forward():
     rank = np.array([5, 0, 9, 3, 7, 1, 8, 2, 6, 4])
     fit, val = inner_split(np.zeros(10, dtype=int), 0.2, 0, time_rank=rank)
     assert rank[fit].max() < rank[val].min() and len(val) == 2   # ⑧ 내부 검증도 과거→이후
+
+
+def test_rank_table_excludes_reference_ensembles():
+    import pandas as pd
+    from aspt_bench.report import rank_table
+
+    rows = [{"dataset": d, "model": m, "metric": "macro_f1", "scenario": "clean", "imbalance": "none", "mean": v}
+            for d in ["a", "b", "c"]
+            for m, v in [("cart", 0.7), ("spt", 0.6), ("adaptive_spt", 0.65), ("sk_rf", 0.9)]]
+    mat, ranks, fried = rank_table(pd.DataFrame(rows))
+    assert "sk_rf" not in mat.columns and fried["n_models"] == 3
+    assert (ranks["cart"] == 1).all()

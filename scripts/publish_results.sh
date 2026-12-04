@@ -3,9 +3,11 @@
 #
 #   scripts/publish_results.sh exp5_missing          results/exp5_missing_report 를 올림
 #   scripts/publish_results.sh exp5_missing "메모"   커밋 메시지에 메모 추가
+#   WITH_DB=1 scripts/publish_results.sh exp1_all    SQLite 원본(노드 로그 포함)도 gzip 으로 함께 올림
 #
 # 올리는 것 : report.md, 요약 CSV, (결손 실험이면) 대시보드용 robust.csv·scenarios.csv, meta.txt
-# 올리지 않는 것 : SQLite 원본(용량이 커서 git 기록이 불어남), 로그, 원본 데이터
+# 올리지 않는 것 : SQLite 원본(기본값, 용량이 커서 git 기록이 불어남), 로그, 원본 데이터
+#   팀원이 노드 로그 등 원본이 필요하면 WITH_DB=1 로 <실험이름>.sqlite.gz 를 함께 올린다 (GitHub 한도 100MB).
 # 보는 곳 : https://github.com/jmk0925/p-/tree/results/reports
 #
 # 서버(공용 계정)에서는 ~/.ssh/p_deploy_key (이 저장소 전용 배포 키)로 푸시한다.
@@ -51,6 +53,15 @@ cp "$REPORT"/*.md "$REPORT"/*.csv "$OUT"/ 2>/dev/null || true
 if [ -f "$DB" ] && [ -f "$REPORT/robustness.csv" ]; then
   PY=${PYTHON:-python3}
   "$PY" scripts/export_dashboard.py "$DB" "$OUT/dashboard" >/dev/null && echo "대시보드용 CSV 생성: $OUT/dashboard"
+fi
+if [ "${WITH_DB:-0}" = 1 ] && [ -f "$DB" ]; then
+  gzip -9 -c "$DB" > "$OUT/$NAME.sqlite.gz"
+  SZ=$(wc -c < "$OUT/$NAME.sqlite.gz")
+  if [ "$SZ" -gt 95000000 ]; then
+    rm "$OUT/$NAME.sqlite.gz"; echo "SQLite 압축본이 95MB를 넘어 올리지 않습니다 ($SZ bytes)."
+  else
+    echo "SQLite 원본 포함: $OUT/$NAME.sqlite.gz ($((SZ / 1024)) KB)"
+  fi
 fi
 COMMIT=$(git rev-parse --short HEAD)
 {
