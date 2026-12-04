@@ -1,0 +1,5 @@
+experiment: alpha_sensitivity
+published_by: jmk0925
+published_at: 2026-12-04 19:11:10 +0900
+code_commit: fbc2b1f  (main 브랜치의 이 커밋 코드로 실행)
+note: Selective α 민감도
