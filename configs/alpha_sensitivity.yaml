@@ -1,0 +1,51 @@
+# Selective SPT 의 α 민감도 분석: α 를 고정값 0.8 로 쓴 근거를 확인한다.
+#   α = 0 이면 SPT 와 같고, α = 1 이면 최고 이득 후보만 남아 CART 에 가까워진다 (III-D).
+#   α 별로 별도 모델을 두고, 나머지 하이퍼파라미터(max_depth, min_samples_leaf, p)는 실험 1과 같은 범위에서 고른다.
+#   비교 기준인 SPT(α=0)와 CART 결과는 실험 1(exp1)과 같은 조건이므로 그 결과를 쓴다.
+experiment:
+  name: alpha_sensitivity
+  db: results/alpha_sensitivity.sqlite
+
+datasets: [secom, wine_quality, steel, seismic_bumps, hydraulic,
+           breast_cancer, ionosphere, sonar, qsar_biodeg, diabetic_retinopathy]
+
+models:
+  - name: selective_a0.6
+    class: aspt.spt:SelectiveSPT
+    params: {max_depth: 5, min_samples_leaf: 2, min_samples_split: 2, p: 0.2, alpha: 0.6}
+    param_grid: {max_depth: [3, 5, 8], min_samples_leaf: [2, 5, 10], p: [0.1, 0.2, 0.3]}
+  - name: selective_a0.7
+    class: aspt.spt:SelectiveSPT
+    params: {max_depth: 5, min_samples_leaf: 2, min_samples_split: 2, p: 0.2, alpha: 0.7}
+    param_grid: {max_depth: [3, 5, 8], min_samples_leaf: [2, 5, 10], p: [0.1, 0.2, 0.3]}
+  - name: selective_a0.8           # 실험 1 의 selective_spt 와 같은 설정 (재현 확인용)
+    class: aspt.spt:SelectiveSPT
+    params: {max_depth: 5, min_samples_leaf: 2, min_samples_split: 2, p: 0.2, alpha: 0.8}
+    param_grid: {max_depth: [3, 5, 8], min_samples_leaf: [2, 5, 10], p: [0.1, 0.2, 0.3]}
+  - name: selective_a0.9
+    class: aspt.spt:SelectiveSPT
+    params: {max_depth: 5, min_samples_leaf: 2, min_samples_split: 2, p: 0.2, alpha: 0.9}
+    param_grid: {max_depth: [3, 5, 8], min_samples_leaf: [2, 5, 10], p: [0.1, 0.2, 0.3]}
+
+validation:
+  strategy: stratified
+  folds: 5
+  seeds: [42, 123, 2026]
+  inner_val_size: 0.2
+  selection_metric: macro_f1
+  overrides:
+    secom: {strategy: forward}
+
+preprocessing:
+  impute: median
+  max_missing_rate: 0.5
+  drop_constant: true
+  add_indicator: false
+
+imbalance: [null]
+robustness: []
+
+monitoring:
+  peak_memory: false
+  node_logs: true
+  train_metrics: true

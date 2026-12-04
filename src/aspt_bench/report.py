@@ -130,7 +130,14 @@ def write_report(db: str | Path, out_dir: str | Path | None = None, experiment_i
                      f"({fried['n_datasets']} datasets × {fried['n_models']} models)")
     else:
         lines.append("Friedman: 데이터셋·모델이 각각 3개 이상일 때 계산")
-    sc = summ[(summ.scenario != "clean") & (summ.metric.isin(["macro_f1", "fnr"]))]
+    thr = summ[(summ.scenario == "clean_thr") & summ.metric.isin(["macro_f1", "fnr", "recall", "threshold"])]
+    if len(thr):
+        base = summ[(summ.scenario == "clean") & summ.metric.isin(["macro_f1", "fnr", "recall"])].assign(scenario="0.5")
+        both = pd.concat([base, thr.assign(scenario=thr.scenario.replace("clean_thr", "tuned"))])
+        lines += ["", "## 불량 판정 임계값: 기본 0.5 vs 내부 검증으로 고른 값 (test)", "",
+                  both.pivot_table(index=["dataset", "model", "imbalance"], columns=["metric", "scenario"],
+                                   values="mean").round(4).to_markdown()]
+    sc = summ[~summ.scenario.str.startswith("clean") & (summ.metric.isin(["macro_f1", "fnr"]))]
     if len(sc):
         lines += ["", "## 결손 시나리오 (test)", "",
                   sc.pivot_table(index=["dataset", "model", "imbalance"], columns=["metric", "scenario"],

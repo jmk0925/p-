@@ -1,0 +1,59 @@
+# 보조 분석: 불량 판정 임계값을 기본값 0.5 대신 학습 fold 내부 검증으로 고르면 불량 탐지(FNR)가 나아지는가?
+#   실험 1 에서 SECOM·Seismic Bumps 는 모든 단일 트리의 FNR 이 0.90 이상이었다.
+#   임계값은 하이퍼파라미터와 같은 내부 검증 분할에서 고르고(SECOM 은 시간 순서), 시험 데이터는 쓰지 않는다.
+#   기본 0.5 결과('clean')는 실험 1과 같고, 고른 임계값 결과는 'clean_thr' 로 따로 저장된다.
+#   대상: 제조·산업 데이터 중 이진 분류 4종 (Steel 은 다중 분류라 제외)
+experiment:
+  name: threshold_analysis
+  db: results/threshold_analysis.sqlite
+
+datasets: [secom, seismic_bumps, wine_quality, hydraulic]
+
+models:
+  - name: cart
+    class: aspt.spt:CART
+    params: {max_depth: 5, min_samples_leaf: 2, min_samples_split: 2}
+    param_grid: {max_depth: [3, 5, 8], min_samples_leaf: [2, 5, 10]}
+  - name: spt
+    class: aspt.spt:SPT
+    params: {max_depth: 5, min_samples_leaf: 2, min_samples_split: 2, p: 0.2}
+    param_grid: {max_depth: [3, 5, 8], min_samples_leaf: [2, 5, 10], p: [0.1, 0.2, 0.3]}
+  - name: adaptive_spt
+    class: aspt.spt:AdaptiveSPT
+    params: {max_depth: 5, min_samples_leaf: 2, min_samples_split: 2, p_max: 0.3, epsilon: 1.0e-6}
+    param_grid: {max_depth: [3, 5, 8], min_samples_leaf: [2, 5, 10], p_max: [0.1, 0.2, 0.3]}
+  - name: selective_spt
+    class: aspt.spt:SelectiveSPT
+    params: {max_depth: 5, min_samples_leaf: 2, min_samples_split: 2, p: 0.2, alpha: 0.8}
+    param_grid: {max_depth: [3, 5, 8], min_samples_leaf: [2, 5, 10], p: [0.1, 0.2, 0.3]}
+  - name: sk_cart
+    class: sk_cart
+    params: {max_depth: 5, min_samples_leaf: 2, min_samples_split: 2}
+    param_grid: {max_depth: [3, 5, 8], min_samples_leaf: [2, 5, 10]}
+  - name: sk_rf                    # 참고 모델: 실험 1에서 SECOM FNR 1.0
+    class: sk_rf
+    params: {n_estimators: 100}
+
+validation:
+  strategy: stratified
+  folds: 5
+  seeds: [42, 123, 2026]
+  inner_val_size: 0.2
+  selection_metric: macro_f1
+  threshold_tuning: true
+  overrides:
+    secom: {strategy: forward}
+
+preprocessing:
+  impute: median
+  max_missing_rate: 0.5
+  drop_constant: true
+  add_indicator: false
+
+imbalance: [null]
+robustness: []
+
+monitoring:
+  peak_memory: false
+  node_logs: false
+  train_metrics: true

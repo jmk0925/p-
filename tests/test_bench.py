@@ -249,3 +249,22 @@ def test_rank_table_excludes_reference_ensembles():
     mat, ranks, fried = rank_table(pd.DataFrame(rows))
     assert "sk_rf" not in mat.columns and fried["n_models"] == 3
     assert (ranks["cart"] == 1).all()
+
+
+def test_threshold_tuning_adds_separate_results(tmp_path):
+    import sqlite3
+
+    cfg = tmp_path / "c.yaml"
+    cfg.write_text(
+        "experiment: {name: t}\n"
+        "datasets: [seismic_bumps]\n"
+        "models:\n  - {name: cart, class: 'aspt.spt:CART', params: {max_depth: 3}}\n"
+        "validation: {folds: 2, seeds: [0], threshold_tuning: true}\n"
+    )
+    db = run_experiment(cfg, tmp_path / "r.sqlite", quiet=True)
+    con = sqlite3.connect(db)
+    t = [r[0] for r in con.execute("SELECT value FROM metrics WHERE scenario='clean_thr' AND metric='threshold'")]
+    assert len(t) == 2 and all(0.0 <= x <= 1.0 for x in t)
+    # 기본(0.5) 결과는 그대로 남는다
+    assert con.execute("SELECT count(*) FROM metrics WHERE scenario='clean' AND split='test' "
+                       "AND metric='macro_f1'").fetchone()[0] == 2
