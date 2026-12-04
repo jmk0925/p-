@@ -1,0 +1,11 @@
+model_a,model_b,n_datasets,a_higher,mean_diff,p_mean,a_lower_std,p_std_seed
+adaptive_spt,cart,4,2,-0.00420388903272427,0.625,1,0.625
+adaptive_spt,selective_spt,4,2,-0.00042750244408130966,1.0,2,0.625
+adaptive_spt,sk_cart,4,2,0.0004148720805410705,0.875,2,1.0
+adaptive_spt,spt,4,1,-0.00205997808394838,0.625,3,0.375
+cart,selective_spt,4,4,0.0037763865886429604,0.125,4,0.125
+cart,sk_cart,4,3,0.0046187611132653406,0.25,3,0.25
+cart,spt,4,2,0.00214391094877589,1.0,4,0.125
+selective_spt,sk_cart,4,2,0.0008423745246223802,0.875,1,0.375
+selective_spt,spt,4,1,-0.0016324756398670703,0.875,3,0.625
+sk_cart,spt,4,1,-0.0024748501644894505,0.625,4,0.125

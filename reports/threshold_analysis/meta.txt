@@ -1,0 +1,5 @@
+experiment: threshold_analysis
+published_by: jmk0925
+published_at: 2026-12-04 19:11:17 +0900
+code_commit: fbc2b1f  (main 브랜치의 이 커밋 코드로 실행)
+note: 불량 판정 임계값 보조 분석

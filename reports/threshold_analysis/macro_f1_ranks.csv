@@ -1,0 +1,5 @@
+dataset,adaptive_spt,cart,selective_spt,sk_cart,spt
+hydraulic,1.0,2.0,4.0,5.0,3.0
+secom,5.0,1.0,2.0,3.0,4.0
+seismic_bumps,5.0,2.0,4.0,3.0,1.0
+wine_quality,2.0,4.0,5.0,3.0,1.0
