@@ -1,0 +1,5 @@
+experiment: exp1
+published_by: jmk0925
+published_at: 2026-12-04 18:26:28 +0900
+code_commit: d67d409  (main 브랜치의 이 커밋 코드로 실행)
+note: 실험1 최종본 (SECOM은 내부 검증 수정 후 재실행분)

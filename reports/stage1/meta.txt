@@ -1,0 +1,5 @@
+experiment: stage1
+published_by: jmk0925
+published_at: 2026-12-02 21:50:27 +0900
+code_commit: 1426eb5  (main 브랜치의 이 커밋 코드로 실행)
+note: 공통 기준 반영 초기 실험 (서버)
