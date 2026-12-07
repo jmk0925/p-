@@ -283,3 +283,27 @@ def test_pairwise_tests_report_p_values():
     assert len(pw) == 1 and set(pw[["model_a", "model_b"]].iloc[0]) == {"cart", "spt"}
     r = pw.iloc[0]
     assert r.a_higher == 8 and r.a_lower_std == 8 and 0 < r.p_mean < 0.05
+
+
+def test_team_extension_models_contract_and_consistency():
+    from aspt.matched import MatchedSPT
+    from aspt.spt import ASPT, ASPT_LLDT, CART, SPT
+
+    for spec in ("aspt.spt:ASPT", "aspt.spt:ASPT_LLDT", "aspt.matched:MatchedSPT"):
+        check_model_contract(spec)
+    ds = load_dataset("breast_cancer")
+    X, y = ds.X.to_numpy(float), ds.y
+    P = dict(max_depth=5, min_samples_leaf=2, min_samples_split=2, random_state=3)
+
+    def same(a, b):
+        return (a.predict(X) == b.predict(X)).all() and np.allclose(a.predict_proba(X), b.predict_proba(X))
+
+    # 결합 모델에서 Look-ahead 를 끄면 ASPT, ASPT 에서 확률을 0으로 두면 CART 와 같아야 한다
+    assert same(ASPT_LLDT(use_lookahead=False, **P).fit(X, y), ASPT(**P).fit(X, y))
+    assert same(ASPT(p_max=0.0, **P).fit(X, y), CART(**P).fit(X, y))
+    # LLDT 단독(p_max=0)은 무작위 분할이 없다
+    assert ASPT_LLDT(p_max=0.0, **P).fit(X, y).complexity()["random_split_count"] == 0
+    # Matched SPT = Adaptive 평균 p 를 고정 확률로 쓴 SPT
+    m = MatchedSPT(p_max=0.3, **P).fit(X, y)
+    assert 0.0 < m.matched_p_ <= 0.3
+    assert same(m, SPT(p=m.matched_p_, **P).fit(X, y))

@@ -1,0 +1,47 @@
+# 실험 2: 탐색량(평균 p)을 맞춘 비교. Adaptive SPT 와 Matched SPT 는 평균 탐색 확률이 같고 노드별 배분만 다르다.
+# 두 모델이 같은 트리 조건에서 짝을 이루도록 하이퍼파라미터는 고정한다(팀원 STEP 22 와 같은 값).
+# 같은 (seed, fold) 에서 두 모델은 같은 random_state 를 받으므로, Matched SPT 내부의 Adaptive 트리는
+# adaptive_spt 실행의 트리와 같다. 지빈 STEP 22·24-3 (Synthetic, Breast Cancer) 을 데이터셋 10종으로 확장한다.
+experiment:
+  name: exp2_matched
+  db: results/exp2_matched.sqlite
+
+datasets: [secom, wine_quality, steel, seismic_bumps, hydraulic,
+           breast_cancer, ionosphere, sonar, qsar_biodeg, diabetic_retinopathy]
+
+models:
+  - name: cart
+    class: aspt.spt:CART
+    params: {max_depth: 5, min_samples_leaf: 2, min_samples_split: 2}
+  - name: spt
+    class: aspt.spt:SPT
+    params: {max_depth: 5, min_samples_leaf: 2, min_samples_split: 2, p: 0.2}
+  - name: adaptive_spt
+    class: aspt.spt:AdaptiveSPT
+    params: {max_depth: 5, min_samples_leaf: 2, min_samples_split: 2, p_max: 0.3, epsilon: 1.0e-6}
+  - name: matched_spt
+    class: aspt.matched:MatchedSPT
+    params: {max_depth: 5, min_samples_leaf: 2, min_samples_split: 2, p_max: 0.3, epsilon: 1.0e-6}
+
+validation:
+  strategy: stratified
+  folds: 5
+  seeds: [42, 123, 2026]
+  inner_val_size: 0.2
+  selection_metric: macro_f1
+  overrides:
+    secom: {strategy: forward}
+
+preprocessing:
+  impute: median
+  max_missing_rate: 0.5
+  drop_constant: true
+  add_indicator: false
+
+imbalance: [null]
+robustness: []
+
+monitoring:
+  peak_memory: false
+  node_logs: true
+  train_metrics: true
