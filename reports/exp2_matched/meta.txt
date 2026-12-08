@@ -1,5 +1,5 @@
 experiment: exp2_matched
 published_by: jmk0925
-published_at: 2026-12-07 15:50:21 +0900
-code_commit: c1d3c39  (main 브랜치의 이 커밋 코드로 실행)
-note: 실험 2 탐색량 통제 (Mac 실행, 성능 지표만 사용)
+published_at: 2026-12-08 20:45:17 +0900
+code_commit: 5544a89  (main 브랜치의 이 커밋 코드로 실행)
+note: 실험 2 탐색량 통제 (Mac 실행, Hydraulic 기준 파일 적용, 성능 지표만 사용)
