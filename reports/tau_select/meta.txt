@@ -1,0 +1,5 @@
+experiment: tau_select
+published_by: jmk0925
+published_at: 2026-12-08 20:59:10 +0900
+code_commit: 62ff2cb  (main 브랜치의 이 커밋 코드로 실행)
+note: τ 진단 실험 (Mac 실행, 성능 지표만 사용)

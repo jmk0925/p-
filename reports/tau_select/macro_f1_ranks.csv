@@ -1,0 +1,4 @@
+dataset,step_tau0.05,step_tau0.1,step_tau0.2,step_tau0.3
+breast_cancer,1.0,2.0,4.0,3.0
+secom,1.0,2.5,2.5,4.0
+wine_quality,2.0,1.0,3.0,4.0
