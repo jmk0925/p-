@@ -29,6 +29,22 @@ models:
     class: aspt.spt:SelectiveSPT
     params: {max_depth: 5, min_samples_leaf: 2, min_samples_split: 2, p: 0.2, alpha: 0.8}
     param_grid: {max_depth: [3, 5, 8], min_samples_leaf: [2, 5, 10], p: [0.1, 0.2, 0.3]}
+  # --- 2026-12-08 추가: 결합 모델과 Look-ahead (exp_final.yaml 과 같은 정의). 기존 실행은 그대로 두고
+  #     scripts/run_queue.sh configs/exp3_robustness.yaml:resume 로 새 모델만 이어서 돌린다.
+  - name: aspt
+    class: aspt.spt:ASPT
+    params: {max_depth: 5, min_samples_leaf: 2, min_samples_split: 2, p_max: 0.3, alpha: 0.8, epsilon: 1.0e-6}
+    param_grid: {max_depth: [3, 5, 8], min_samples_leaf: [2, 5, 10], p_max: [0.1, 0.2, 0.3]}
+  - name: lldt
+    class: aspt.spt:ASPT_LLDT
+    params: {max_depth: 5, min_samples_leaf: 2, min_samples_split: 2, p_max: 0.0, alpha: 0.8, epsilon: 1.0e-6,
+             parent_k: 3, lldt_alpha: 1.0, gain_tol: 1.0e-12, use_lookahead: true, stop_zero_gain: false}
+    param_grid: {max_depth: [3, 5, 8], min_samples_leaf: [2, 5, 10]}
+  - name: aspt_lldt
+    class: aspt.spt:ASPT_LLDT
+    params: {max_depth: 5, min_samples_leaf: 2, min_samples_split: 2, p_max: 0.3, alpha: 0.8, epsilon: 1.0e-6,
+             parent_k: 3, lldt_alpha: 1.0, gain_tol: 1.0e-12, use_lookahead: true, stop_zero_gain: false}
+    param_grid: {max_depth: [3, 5, 8], min_samples_leaf: [2, 5, 10], p_max: [0.1, 0.2, 0.3]}
   - name: sk_cart                  # sklearn CART (Gini), 구현체 차이 확인용
     class: sk_cart
     params: {max_depth: 5, min_samples_leaf: 2, min_samples_split: 2}
