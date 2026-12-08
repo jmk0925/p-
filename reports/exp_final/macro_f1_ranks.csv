@@ -1,0 +1,11 @@
+dataset,adaptive_spt,aspt,aspt_lldt,cart,lldt,selective_spt,sk_cart,spt
+breast_cancer,8.0,4.0,2.0,6.0,1.0,5.0,3.0,7.0
+diabetic_retinopathy,1.0,8.0,3.0,4.0,2.0,5.0,7.0,6.0
+hydraulic,1.0,7.0,3.0,4.0,2.0,6.0,8.0,5.0
+ionosphere,4.0,3.0,5.0,1.0,7.0,2.0,6.0,8.0
+qsar_biodeg,4.0,3.0,5.0,1.0,7.0,6.0,2.0,8.0
+secom,8.0,5.0,4.0,1.0,2.0,3.0,6.0,7.0
+seismic_bumps,7.0,4.0,1.0,3.0,8.0,6.0,5.0,2.0
+sonar,3.0,5.0,6.0,4.0,8.0,7.0,1.0,2.0
+steel,8.0,5.0,3.0,4.0,1.0,2.0,6.0,7.0
+wine_quality,3.0,5.0,4.0,7.0,1.0,8.0,6.0,2.0
