@@ -37,5 +37,23 @@
   - 그래서 Breast Cancer를 뺀 9종 결과를 보조로 함께 보고한다.
   - LLDT의 설계 중복은 한계로 적는다.
 
+## τ 진단 실험 (`configs/tau_select.yaml` → `configs/tau_diagnostic.yaml`) — 2026-12-08 추가, 실행 전 고정
+질문: 실험 2에서 노드별 배분 효과가 없었던 것이 확률식의 민감도 문제(가능성 1)인가, m 신호 자체의 한계(가능성 2)인가?
+새 제안 모델이 아니라 진단 실험이다.
+
+- 모델: StepAdaptiveSPT. m < τ 이면 p_max, m ≥ τ 이면 0 (`src/aspt/diagnostic.py`).
+- **1단계: τ 선정**
+  - 대상: 설계용 3종(Wine Quality, Breast Cancer, SECOM)의 **내부 검증 Macro-F1만** 쓴다. 시험 데이터는 보지 않는다.
+  - 후보: τ ∈ {0.05, 0.1, 0.2, 0.3}. 나머지는 고정(깊이 5, 최소 잎 2, p_max 0.3).
+  - 규칙: 데이터셋별 평균을 구한 뒤 3종을 같은 가중으로 평균해, 가장 높은 τ 하나를 고른다. 동점이면 작은 τ를 고른다.
+  - 선정 스크립트: `scripts/select_tau.py`
+- **2단계: 10종 평가** (τ 고정, 실험 2와 같은 조건)
+  - 주 비교(예산을 맞춘 비교, 2개, Holm 묶음): StepAdaptive vs 같은 평균 확률의 Matched SPT의 Macro-F1과 std_seed
+  - 보조 비교: StepAdaptive vs 기존 Adaptive (같은 p_max)
+  - 보고: 10종 전체 + 설계에 안 쓴 7종
+- **해석 규칙**
+  - 주 비교에서 StepAdaptive가 Matched SPT보다 유의하게 나으면(Holm 보정 p < 0.05) → 확률식 민감도 문제(가능성 1). 같은 m으로도 배분 효과를 낼 수 있다.
+  - 아니면 → m 신호 자체의 한계(가능성 2)를 지지한다. 고운 노드 분석(Relative Gap AUC)과 함께 보고한다.
+
 ## 변경 기록
 (없음)

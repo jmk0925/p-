@@ -13,6 +13,7 @@ Adaptive SPT 와 탐색량(평균 p)은 같고, 노드별 배분만 다르다.
 import numpy as np
 
 from .spt import SPT, AdaptiveSPT
+from .diagnostic import StepAdaptiveSPT
 
 
 class MatchedSPT:
@@ -24,8 +25,11 @@ class MatchedSPT:
         min_samples_split=2,
         p_max=0.3,
         epsilon=1e-6,
-        random_state=None
+        random_state=None,
+        tau=None
     ):
+        # tau 를 주면 기준 모델이 StepAdaptiveSPT(τ 진단 실험), 없으면 AdaptiveSPT(실험 2)
+        self.tau = tau
         self.max_depth = max_depth
         self.min_samples_leaf = min_samples_leaf
         self.min_samples_split = min_samples_split
@@ -40,7 +44,10 @@ class MatchedSPT:
             min_samples_split=self.min_samples_split,
             random_state=self.random_state,
         )
-        adaptive = AdaptiveSPT(p_max=self.p_max, epsilon=self.epsilon, **common).fit(X, y)
+        if self.tau is None:
+            adaptive = AdaptiveSPT(p_max=self.p_max, epsilon=self.epsilon, **common).fit(X, y)
+        else:
+            adaptive = StepAdaptiveSPT(p_max=self.p_max, tau=self.tau, epsilon=self.epsilon, **common).fit(X, y)
         p_nodes = [log["p_node"] for log in adaptive.node_logs() if log.get("p_node") is not None]
         # 분할 노드가 없으면(뿌리가 잎) 무작위 분할도 일어나지 않으므로 p = 0
         self.matched_p_ = float(np.mean(p_nodes)) if p_nodes else 0.0

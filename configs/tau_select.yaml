@@ -1,0 +1,37 @@
+# τ 진단 실험 1단계: 설계용 3종의 내부 검증 Macro-F1로 τ 하나를 고른다 (docs/ANALYSIS_PLAN.md).
+# τ마다 원소 1개짜리 param_grid 를 두어 내부 검증 점수(split='val')를 기록하게 한다.
+# 선정은 scripts/select_tau.py 가 내부 검증 점수만 읽어서 한다. 시험 점수는 보지 않는다.
+experiment:
+  name: tau_select
+  db: results/tau_select.sqlite
+
+datasets: [wine_quality, breast_cancer, secom]
+
+models:
+  - {name: step_tau0.05, class: "aspt.diagnostic:StepAdaptiveSPT", params: {max_depth: 5, min_samples_leaf: 2, min_samples_split: 2, p_max: 0.3, tau: 0.05}, param_grid: {tau: [0.05]}}
+  - {name: step_tau0.1,  class: "aspt.diagnostic:StepAdaptiveSPT", params: {max_depth: 5, min_samples_leaf: 2, min_samples_split: 2, p_max: 0.3, tau: 0.1},  param_grid: {tau: [0.1]}}
+  - {name: step_tau0.2,  class: "aspt.diagnostic:StepAdaptiveSPT", params: {max_depth: 5, min_samples_leaf: 2, min_samples_split: 2, p_max: 0.3, tau: 0.2},  param_grid: {tau: [0.2]}}
+  - {name: step_tau0.3,  class: "aspt.diagnostic:StepAdaptiveSPT", params: {max_depth: 5, min_samples_leaf: 2, min_samples_split: 2, p_max: 0.3, tau: 0.3},  param_grid: {tau: [0.3]}}
+
+validation:
+  strategy: stratified
+  folds: 5
+  seeds: [42, 123, 2026]
+  inner_val_size: 0.2
+  selection_metric: macro_f1
+  overrides:
+    secom: {strategy: forward}
+
+preprocessing:
+  impute: median
+  max_missing_rate: 0.5
+  drop_constant: true
+  add_indicator: false
+
+imbalance: [null]
+robustness: []
+
+monitoring:
+  peak_memory: false
+  node_logs: true
+  train_metrics: true
