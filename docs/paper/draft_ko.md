@@ -93,9 +93,9 @@ SPS에서 p는 트리 전체에 하나로 고정된다. 그래서 상위 후보 
 
 ### D. Look-ahead와 비탐욕적 탐색
 
-탐욕적 분할의 근시안성을 보완하는 또 다른 방향은 Look-ahead이다. 이는 현재 분할이 다음 단계에서 얼마나 좋은 분할을 가능하게 하는지까지 평가한다. Murthy와 Salzberg [10]는 한 단계 Look-ahead가 항상 더 좋은 트리를 만들지는 않으며, 오히려 일반화 성능이 떨어지는 경우도 있음을 보였다. Esmeir와 Markovitch [11]는 주어진 계산 시간에 따라 탐색 범위를 조절하는 anytime 학습 방식을 제안하였다. 최근에는 최적 탐색과 탐욕적 탐색을 결합해 계산 효율과 트리 품질을 함께 개선하려는 연구도 있다 [12]【확인 필요】.
+탐욕적 분할의 근시안성을 보완하는 또 다른 방향은 Look-ahead이다. 이는 현재 분할이 다음 단계에서 얼마나 좋은 분할을 가능하게 하는지까지 평가한다. Murthy와 Salzberg [10]는 한 단계 Look-ahead가 항상 더 좋은 트리를 만들지는 않으며, 오히려 일반화 성능이 떨어지는 경우도 있음을 보였다. Esmeir와 Markovitch [11]는 주어진 계산 시간에 따라 탐색 범위를 조절하는 anytime 학습 방식을 제안하였다. 최근에는 얕은 깊이까지만 최적 탐색을 하고 그 아래는 탐욕적으로 분할해, 최적 트리에 가까운 품질을 훨씬 적은 계산으로 얻는 연구도 있다 [12].
 
-이러한 연구는 추가 탐색이 모든 노드에서 유익하지는 않으며, 탐색 비용을 어디에 쓸지가 중요하다는 점을 보여 준다. 본 연구의 Adaptive SPS는 Look-ahead처럼 미래 이득을 직접 계산하지 않는다. 대신 현재 노드의 후보 이득 분포만으로 탐색 강도를 정한다. 따라서 추가 계산 비용이 거의 없다. 본 연구의 제한적 Look-ahead는 이 관점을 이어받아, 모든 노드가 아니라 후보 간 우열이 모호한 노드에서만 다음 단계 이득을 계산하여 비용 증가를 제한한다.【설계 후 작성: 근거 문헌】 정보이득을 고려해 무작위 분할 후보를 고르는 확률적 분할 연구 [13]【확인 필요】도 있으므로, 본 연구는 Selective SPS의 효과를 단독으로, 그리고 Adaptive SPS와의 결합으로 나누어 검증한다.
+이러한 연구는 추가 탐색이 모든 노드에서 유익하지는 않으며, 탐색 비용을 어디에 쓸지가 중요하다는 점을 보여 준다. 본 연구의 Adaptive SPS는 Look-ahead처럼 미래 이득을 직접 계산하지 않는다. 대신 현재 노드의 후보 이득 분포만으로 탐색 강도를 정한다. 따라서 추가 계산 비용이 거의 없다. 본 연구의 제한적 Look-ahead는 이 관점을 이어받아, 모든 노드가 아니라 후보 간 우열이 모호한 노드에서만 다음 단계 이득을 계산하여 비용 증가를 제한한다.【설계 후 작성: 근거 문헌】 정보이득에 비례하는 확률로 분할 변수를 고르는 확률적 ID3(SID3)를 Look-ahead의 표본 추출에 쓴 연구 [13]도 있으므로, 본 연구는 Selective SPS의 효과를 단독으로, 그리고 Adaptive SPS와의 결합으로 나누어 검증한다.
 
 ### E. 제조 품질관리 데이터의 특성
 
@@ -264,7 +264,7 @@ $\alpha \in [0, 1]$은 후보 품질의 하한이다. 무작위 분할은 고정
 | 강건성 (IV-K) | 불균형·결손 조건 (RQ3) | 제조·산업 5종 | 단일 트리 전체 |
 | 합성 데이터 (IV-M) 【결과 후 작성】 | (1) 구조를 아는 조건에서 최종 모델의 효과 확인, (2) 고차원·불균형 조건을 하나씩 더해 SECOM 실패 원인 분해 | 합성 데이터 | 최종 모델과 기존 모델 |
 
-모델 개선 단계는 설계용 3종에서만 수행하고, 나머지 7종은 최종 검증에서 처음 사용한다. 같은 데이터셋에서 결과를 보며 설계를 반복하면, 그 데이터셋에 맞춰진 설계가 성능을 과대평가할 수 있기 때문이다.【확인 필요: 설계용 3종이 최종 검증에도 포함되므로, 최종 결과를 10종 전체와 나머지 7종으로 나누어 함께 보고할지 팀 결정】
+모델 개선 단계는 설계용 3종에서만 수행하고, 나머지 7종은 최종 검증에서 처음 사용한다. 같은 데이터셋에서 결과를 보며 설계를 반복하면, 그 데이터셋에 맞춰진 설계가 성능을 과대평가할 수 있기 때문이다.설계 데이터와 평가 데이터가 겹치는 부분은 보조 결과로 따로 보고한다. τ 진단은 설계에 쓰지 않은 7종 결과를, 최종 비교는 결합 모델의 예비 설계에 쓴 Breast Cancer를 뺀 9종 결과를 함께 제시한다(IV-I).
 
 ### D. 평가 프로토콜
 
@@ -681,19 +681,19 @@ III-H의 분석대로, 추가 비용은 정책 자체가 아니라 무작위 분
 [7] L. Grinsztajn, E. Oyallon, and G. Varoquaux, "Why do tree-based models still outperform deep learning on typical tabular data?" in *Proc. NeurIPS*, 2022, pp. 507–520.
 [8] R. Shwartz-Ziv and A. Armon, "Tabular data: Deep learning is not all you need," *Inf. Fusion*, vol. 81, pp. 84–90, 2022.
 [9] R. S. Sutton and A. G. Barto, *Reinforcement Learning: An Introduction*, 2nd ed. Cambridge, MA, USA: MIT Press, 2018.
-[10] S. K. Murthy and S. Salzberg, "Lookahead and pathology in decision tree induction," in *Proc. IJCAI*, 1995, pp. 1025–1031. 【확인 필요: 쪽수】
+[10] S. K. Murthy and S. Salzberg, "Lookahead and pathology in decision tree induction," in *Proc. 14th Int. Joint Conf. Artif. Intell. (IJCAI)*, 1995, pp. 1025–1032.
 [11] S. Esmeir and S. Markovitch, "Anytime learning of decision trees," *J. Mach. Learn. Res.*, vol. 8, pp. 891–933, 2007.
-[12] SPLIT, *Proc. ICML*, 2025. 【확인 필요: 저자·제목】
-[13] Stochastic-ID3. 【확인 필요: 저자·제목·출처】
+[12] V. Babbar, H. McTavish, C. Rudin, and M. Seltzer, "Near-optimal decision trees in a SPLIT second," in *Proc. 42nd Int. Conf. Mach. Learn. (ICML)*, PMLR, vol. 267, 2025, pp. 2114–2175.
+[13] S. Esmeir and S. Markovitch, "Lookahead-based algorithms for anytime induction of decision trees," in *Proc. 21st Int. Conf. Mach. Learn. (ICML)*, 2004, doi: 10.1145/1015330.1015373. 【확인 필요: 쪽수】
 [14] L. Hyafil and R. L. Rivest, "Constructing optimal binary decision trees is NP-complete," *Inf. Process. Lett.*, vol. 5, no. 1, pp. 15–17, 1976.
 [15] J. Demšar, "Statistical comparisons of classifiers over multiple data sets," *J. Mach. Learn. Res.*, vol. 7, pp. 1–30, 2006.
 [16] M. Friedman, "The use of ranks to avoid the assumption of normality implicit in the analysis of variance," *J. Amer. Statist. Assoc.*, vol. 32, no. 200, pp. 675–701, 1937.
 [17] F. Wilcoxon, "Individual comparisons by ranking methods," *Biometrics Bull.*, vol. 1, no. 6, pp. 80–83, 1945.
 [18] S. Kaufman, S. Rosset, C. Perlich, and O. Stitelman, "Leakage in data mining: Formulation, detection, and avoidance," *ACM Trans. Knowl. Discov. Data*, vol. 6, no. 4, pp. 1–21, 2012.
 [19] F. Pedregosa *et al.*, "Scikit-learn: Machine learning in Python," *J. Mach. Learn. Res.*, vol. 12, pp. 2825–2830, 2011.
-[20] M. McCann and A. Johnston, "SECOM," UCI Machine Learning Repository, 2008. 【확인 필요: doi】
+[20] M. McCann and A. Johnston, "SECOM," UCI Machine Learning Repository, 2008, doi: 10.24432/C54305.
 [21] P. Cortez, A. Cerdeira, F. Almeida, T. Matos, and J. Reis, "Modeling wine preferences by data mining from physicochemical properties," *Decis. Support Syst.*, vol. 47, no. 4, pp. 547–553, 2009.
-[22] M. Buscema, S. Terzi, and W. Tastle, "Steel Plates Faults," UCI Machine Learning Repository, 2010. 【확인 필요: doi】
+[22] M. Buscema, S. Terzi, and W. Tastle, "Steel Plates Faults," UCI Machine Learning Repository, 2010, doi: 10.24432/C5J88N.
 [23] M. Sikora and Ł. Wróbel, "Application of rule induction algorithms for analysis of data collected by seismic hazard monitoring systems in coal mines," *Arch. Min. Sci.*, vol. 55, no. 1, pp. 91–114, 2010.
 [24] N. Helwig, E. Pignanelli, and A. Schütze, "Condition monitoring of a complex hydraulic system using multivariate statistics," in *Proc. IEEE I2MTC*, 2015, pp. 210–215.
 [25] W. Wolberg, O. Mangasarian, N. Street, and W. Street, "Breast Cancer Wisconsin (Diagnostic)," UCI Machine Learning Repository, 1993, doi: 10.24432/C5DW2B.
