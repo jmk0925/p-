@@ -1,0 +1,39 @@
+# τ 진단 실험 2단계: τ 를 1단계 선정값으로 고정하고 10종에서 평가한다 (docs/ANALYSIS_PLAN.md).
+# 1단계 결과(scripts/select_tau.py, results/tau_select.sqlite): τ = 0.3 (설계용 3종 내부 검증 평균 Macro-F1 0.7236)
+# 조건은 실험 2(exp2_matched.yaml)와 같다(하이퍼파라미터 고정). 같은 (seed, fold)에서 모든 모델이 같은 random_state 를 받는다.
+experiment:
+  name: tau_diagnostic
+  db: results/tau_diagnostic.sqlite
+
+datasets: [secom, wine_quality, steel, seismic_bumps, hydraulic,
+           breast_cancer, ionosphere, sonar, qsar_biodeg, diabetic_retinopathy]
+
+models:
+  - {name: cart,          class: "aspt.spt:CART",                   params: {max_depth: 5, min_samples_leaf: 2, min_samples_split: 2}}
+  - {name: spt,           class: "aspt.spt:SPT",                    params: {max_depth: 5, min_samples_leaf: 2, min_samples_split: 2, p: 0.2}}
+  - {name: adaptive_spt,  class: "aspt.spt:AdaptiveSPT",            params: {max_depth: 5, min_samples_leaf: 2, min_samples_split: 2, p_max: 0.3, epsilon: 1.0e-6}}
+  - {name: step_adaptive, class: "aspt.diagnostic:StepAdaptiveSPT", params: {max_depth: 5, min_samples_leaf: 2, min_samples_split: 2, p_max: 0.3, tau: 0.3}}
+  - {name: matched_step,  class: "aspt.matched:MatchedSPT",         params: {max_depth: 5, min_samples_leaf: 2, min_samples_split: 2, p_max: 0.3, tau: 0.3}}
+
+validation:
+  strategy: stratified
+  folds: 5
+  seeds: [42, 123, 2026]
+  inner_val_size: 0.2
+  selection_metric: macro_f1
+  overrides:
+    secom: {strategy: forward}
+
+preprocessing:
+  impute: median
+  max_missing_rate: 0.5
+  drop_constant: true
+  add_indicator: false
+
+imbalance: [null]
+robustness: []
+
+monitoring:
+  peak_memory: false
+  node_logs: true
+  train_metrics: true
