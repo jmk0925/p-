@@ -1,0 +1,22 @@
+{
+  "note": "공식 실행 환경(학과 서버) 기준값. 실험 1(exp1) 기록에서 가져옴. 논문 수치는 이 환경에서 얻은 결과만 쓴다.",
+  "python": "3.14.4",
+  "libraries": {
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "sklearn": "1.9.1",
+    "scipy": "1.18.1"
+  },
+  "dataset_hashes": {
+    "breast_cancer": "6c12a14030503fc5",
+    "diabetic_retinopathy": "07ec9745f6241cc5",
+    "hydraulic": "94d5bc818c2f31ae",
+    "ionosphere": "2dba6be88b843b41",
+    "qsar_biodeg": "c7a49cb7d5a1e1d8",
+    "secom": "dcda994955df0a88",
+    "seismic_bumps": "8afa6a6c1deaad41",
+    "sonar": "0d060943e7b38d4f",
+    "steel": "d5341c6fad2aaa83",
+    "wine_quality": "f72293ec04f23094"
+  }
+}

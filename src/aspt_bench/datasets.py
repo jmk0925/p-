@@ -28,6 +28,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DATA_ROOT = Path(os.environ.get("ASPT_DATA_ROOT", PROJECT_ROOT / "data"))
 RAW = DATA_ROOT / "raw"
 PROCESSED = DATA_ROOT / "processed"
+REFERENCE = PROJECT_ROOT / "data" / "reference"   # 공식 환경에서 만든 파생 데이터(저장소에 포함)
 
 
 @dataclass
@@ -177,7 +178,15 @@ _HYD_FEATURE_VERSION = "v1"
 
 
 def build_hydraulic_features(force: bool = False) -> pd.DataFrame:
-    """사이클(60초)마다 센서 17종의 통계 특성 8개를 추출한다(17×8=136개). 결과는 캐시한다."""
+    """사이클(60초)마다 센서 17종의 통계 특성 8개를 추출한다(17×8=136개). 결과는 캐시한다.
+
+    평균·표준편차·기울기는 합산 순서가 CPU·numpy 버전에 따라 달라 마지막 자리가 환경마다 다르다.
+    그래서 공식 실행 환경(학과 서버)에서 만든 파일을 data/reference/ 에 두고, 있으면 그것을 쓴다.
+    이렇게 하면 서버·Mac·Colab 이 비트 단위로 같은 특성을 쓴다(configs/reference_env.json 의 해시로 확인).
+    """
+    reference = REFERENCE / f"hydraulic_features_{_HYD_FEATURE_VERSION}.parquet"
+    if reference.exists() and not force:
+        return pd.read_parquet(reference)
     cache = PROCESSED / f"hydraulic_features_{_HYD_FEATURE_VERSION}.parquet"
     if cache.exists() and not force:
         return pd.read_parquet(cache)

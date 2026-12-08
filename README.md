@@ -100,3 +100,12 @@ Gini 통일, Wine 중복 제거, SECOM 전진 시간 분할·결측률 50% 기�
 
 - `01_SPT_Baseline.ipynb`: SPT 기준 실험 (Colab)
 - `노드_분석.ipynb`: 노드 분석 (Colab)
+
+## 실행 환경 확인
+
+```bash
+python scripts/check_env.py      # 데이터 10종 해시와 라이브러리 버전을 공식 환경(학과 서버)과 비교
+```
+
+- 논문 수치는 학과 서버에서 얻은 결과만 쓴다. Colab·개인 PC 결과는 개발·예비 실험용이다.
+- Hydraulic 특성은 환경마다 마지막 자리가 달라지므로(기울기 계산, 최대 3.6×10⁻¹²) 서버에서 만든 `data/reference/hydraulic_features_v1.parquet` 를 모두 같이 쓴다.
