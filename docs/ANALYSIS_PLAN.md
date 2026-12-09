@@ -67,5 +67,27 @@
   - 유의하지 않고 평균도 v1 이하이거나, 개선이 Steel 하나에서만 나오면 → v1 유지, v2는 "깊이 제약 아래의 개선"으로 보고
   - 그 사이(유의하지 않지만 Steel 외에서도 평균 개선) → 비용 증가 대비 이득을 보고 팀이 결정
 
+## v2 최종 비교 (`configs/exp_v2_final.yaml`) — 2026-12-10 추가, 실행 전 고정
+질문: 고운 보고서(STEP 33, 하이퍼파라미터 고정)에서 본 ASPT v2의 개선이 최종 비교와 같은 조건(내부 검증으로 하이퍼파라미터 선택)에서도 유지되는가?
+
+- 모델과 코드 (고운 STEP 30~33, 파일은 수정 없이 가져옴)
+  - Adaptive SPS v2 = `adaptive_v2:AdaptiveSPTv2(method="cv_clip", top_ratio=0.3)`. m = 상위 30%(최소 2개) 변수별 최고 이득의 변동계수를 [0,1]로 자른 값. 확률식 p = p_max(1 − m)은 그대로.
+  - ASPT v2 = `adaptive_v3:QualityAdaptiveSPT(quality_mode="threshold", quality_alpha=0.7)`. CV-Clip 확률 + 무작위 분할 때 이득이 0.7·G_best 이상인 후보만 선택. 후보 선택 규칙은 기존 Selective·ASPT와 같고, 다른 점은 m 신호와 α(0.8 → 0.7)이다.
+  - SHA256: adaptive_v2.py 7ff1e426…, adaptive_v3.py 4cf7be05…, matched_v3.py 5891752b…
+  - 재현 확인: Mac에서 고운의 고정 조건(Ionosphere, Sonar 각 15회)을 다시 돌려 시험 Macro-F1이 모두 같았다.
+- 조건: 최종 비교와 같다(분할, 전처리, 깊이 {3,5,8} × 최소 잎 {2,5,10} × p_max {0.1,0.2,0.3}). CART와 SPT를 같은 DB에서 다시 돌려 exp_final과 값이 같은지 확인한다.
+- 평가 범위: 주 평가는 v2 설계에 쓰지 않은 7종(Wine Quality, Breast Cancer, SECOM 제외). 10종 전체는 함께 보고한다.
+- 주 비교 (2개, Holm 묶음, 데이터셋 평균 Macro-F1의 양측 Wilcoxon): ASPT v2 vs CART, ASPT v2 vs SPT
+- 보조 비교 (보정 없이 보고)
+  - Adaptive SPS v2 vs CART, SPT
+  - v2 vs v1: Adaptive v2 vs Adaptive SPT, ASPT v2 vs ASPT (v1 값은 exp_final 인용. 같은 분할·seed라 짝 비교 가능)
+  - std_seed: 기술 통계만. 성능이 개선되지 않으면 안정성을 주된 결과로 내세우지 않는다(12/9 미팅).
+  - 계산 비용: CART 대비 학습 시간, 분할 평가 횟수 비율의 데이터셋별 중앙값
+- 판단 규칙
+  - ASPT v2가 CART보다 유의하게 높으면(Holm p < 0.05) → 제안 방법의 성능 개선으로 보고
+  - CART와 유의한 차이가 없고 SPT보다 유의하게 높으면 → "확률적 분할의 성능 저하를 줄였지만 CART를 넘지는 못함"으로 보고
+  - 둘 다 아니면 → 고정 조건의 개선은 하이퍼파라미터를 고정한 조건에서만 나타난 것으로 보고한다. 고정 조건 결과는 진단 결과로 남긴다.
+- 한계로 적을 것: 주 평가 7종은 v2 후보 선정에 쓰지 않았지만, 기존 모델의 결과는 설계 전에 알려져 있었다.
+
 ## 변경 기록
 - 2026-12-09: LLDT v2는 개발 단계의 변형으로 채택하지 않기로 팀이 결정. 깊이를 탐색하는 공통 조건에서 v1과 차이가 없었다(v2 vs v1 p = 0.922). 논문 비교 모델에서 제외하고, 위 'LLDT v2 채택 여부' 절은 기록으로만 남긴다.

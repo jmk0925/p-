@@ -1,0 +1,55 @@
+# v2 최종 비교 (고운 STEP 33-7B): Adaptive SPS v2(CV-Clip)와 ASPT v2(V3-A3)를 최종 비교와 같은 조건에서 평가한다.
+# 고운 보고서(2026-12-10)는 하이퍼파라미터 고정(깊이 5, 최소 잎 2) 조건이다. 이 설정은 exp_final.yaml 과 같은
+#   분할·전처리·탐색 예산(확률적 모델 27개 조합)으로 맞춘다. v2 내부 설정은 고운이 설계용 3종에서 동결한 값.
+# CART, SPT는 같은 DB 안에서 직접 비교하려고 다시 돌린다(exp_final 과 같은 값이 나와야 한다 → 재현 확인).
+# Adaptive v1, ASPT v1, Selective 는 exp_final 결과를 인용한다.
+# 분석 계획: docs/ANALYSIS_PLAN.md 'v2 최종 비교' 절 (실행 전 고정).
+experiment:
+  name: exp_v2_final
+  db: results/exp_v2_final.sqlite
+
+datasets: [secom, wine_quality, steel, seismic_bumps, hydraulic,
+           breast_cancer, ionosphere, sonar, qsar_biodeg, diabetic_retinopathy]
+
+models:
+  - name: cart
+    class: aspt.spt:CART
+    params: {max_depth: 5, min_samples_leaf: 2, min_samples_split: 2}
+    param_grid: {max_depth: [3, 5, 8], min_samples_leaf: [2, 5, 10]}
+  - name: spt
+    class: aspt.spt:SPT
+    params: {max_depth: 5, min_samples_leaf: 2, min_samples_split: 2, p: 0.2}
+    param_grid: {max_depth: [3, 5, 8], min_samples_leaf: [2, 5, 10], p: [0.1, 0.2, 0.3]}
+  - name: adaptive_v2                # Adaptive SPS v2: m = 상위 30% 변수 이득의 변동계수(CV), [0,1]로 자름 (고운 STEP 30)
+    class: aspt.adaptive_v2:AdaptiveSPTv2
+    params: {max_depth: 5, min_samples_leaf: 2, min_samples_split: 2, p_max: 0.3, epsilon: 1.0e-6,
+             method: cv_clip, top_ratio: 0.3}
+    param_grid: {max_depth: [3, 5, 8], min_samples_leaf: [2, 5, 10], p_max: [0.1, 0.2, 0.3]}
+  - name: aspt_v2                    # ASPT v2 (고운 V3-A3): CV-Clip 확률 + 이득 α·G_best 이상 후보만 무작위 선택 (α=0.7)
+    class: aspt.adaptive_v3:QualityAdaptiveSPT
+    params: {max_depth: 5, min_samples_leaf: 2, min_samples_split: 2, p_max: 0.3, epsilon: 1.0e-6,
+             top_ratio: 0.3, quality_mode: threshold, quality_alpha: 0.7}
+    param_grid: {max_depth: [3, 5, 8], min_samples_leaf: [2, 5, 10], p_max: [0.1, 0.2, 0.3]}
+
+validation:
+  strategy: stratified
+  folds: 5
+  seeds: [42, 123, 2026]
+  inner_val_size: 0.2
+  selection_metric: macro_f1
+  overrides:
+    secom: {strategy: forward}
+
+preprocessing:
+  impute: median
+  max_missing_rate: 0.5
+  drop_constant: true
+  add_indicator: false
+
+imbalance: [null]
+robustness: []
+
+monitoring:
+  peak_memory: true
+  node_logs: true
+  train_metrics: true
