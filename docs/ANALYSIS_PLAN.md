@@ -81,6 +81,9 @@
 - 보조 비교 (보정 없이 보고)
   - Adaptive SPS v2 vs CART, SPT
   - v2 vs v1: Adaptive v2 vs Adaptive SPT, ASPT v2 vs ASPT (v1 값은 exp_final 인용. 같은 분할·seed라 짝 비교 가능)
+  - 요소 분리 (ASPT v2 = CV-Clip 신호 + 품질 제한 α 0.7)
+    - 품질 제한의 효과: ASPT v2 vs Adaptive v2 (같은 신호, 품질 제한 유무)
+    - 신호의 효과: ASPT v2 vs Selective SPT α 0.7 (같은 품질 제한, CV-Clip 확률 vs 고정 확률). Selective α 0.7은 `alpha_sensitivity` 결과를 인용한다(같은 분할·seed·탐색 예산이라 새로 돌리지 않는다).
   - std_seed: 기술 통계만. 성능이 개선되지 않으면 안정성을 주된 결과로 내세우지 않는다(12/9 미팅).
   - 계산 비용: CART 대비 학습 시간, 분할 평가 횟수 비율의 데이터셋별 중앙값
 - 판단 규칙
