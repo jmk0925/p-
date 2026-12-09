@@ -8,7 +8,7 @@
 | [exp1](exp1/report.md) | jmk0925 | 2026-12-04 18:26:28 +0900 | d67d409 | 실험1 최종본 (SECOM은 내부 검증 수정 후 재실행분) |
 | [exp2_matched](exp2_matched/report.md) | jmk0925 | 2026-12-08 20:45:17 +0900 | 5544a89 | 실험 2 탐색량 통제 (Mac 실행, Hydraulic 기준 파일 적용, 성능 지표만 사용) |
 | [exp3_robustness](exp3_robustness/report.md) | jmk0925 | 2026-12-08 21:22:23 +0900 | 62ff2cb | 자동 실행(run_queue) |
-| [exp_final](exp_final/report.md) | unknown | 2026-12-09 18:43:17 +0900 | c7d63d1 | 자동 실행(run_queue) |
+| [exp_final](exp_final/report.md) | jmk0925 | 2026-12-09 18:46:31 +0900 | c7d63d1 | 자동 실행(run_queue) |
 | [secom_mmr_sensitivity](secom_mmr_sensitivity/report.md) | jmk0925 | 2026-12-04 19:37:48 +0900 | fbc2b1f | SECOM 결측률 기준 민감도 |
 | [stage1](stage1/report.md) | jmk0925 | 2026-12-02 21:50:27 +0900 | 1426eb5 | 공통 기준 반영 초기 실험 (서버) |
 | [tau_diagnostic](tau_diagnostic/report.md) | jmk0925 | 2026-12-08 20:59:15 +0900 | 62ff2cb | τ 진단 실험 (Mac 실행, 성능 지표만 사용) |
