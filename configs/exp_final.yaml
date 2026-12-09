@@ -44,14 +44,6 @@ models:
     params: {max_depth: 5, min_samples_leaf: 2, min_samples_split: 2, p_max: 0.3, alpha: 0.8, epsilon: 1.0e-6,
              parent_k: 3, lldt_alpha: 1.0, gain_tol: 1.0e-12, use_lookahead: true, stop_zero_gain: false}
     param_grid: {max_depth: [3, 5, 8], min_samples_leaf: [2, 5, 10], p_max: [0.1, 0.2, 0.3]}
-  - name: lldt_v1_nb                 # 2026-12-09 추가: 고운 엔진의 LLDT v1 (v2와 같은 엔진에서 비교하려고)
-    class: aspt.lldt_v2:LLDTv2Model
-    params: {max_depth: 5, min_samples_leaf: 2, min_samples_split: 2, version: v1}
-    param_grid: {max_depth: [3, 5, 8], min_samples_leaf: [2, 5, 10]}
-  - name: lldt_v2                    # 2026-12-09 추가: 고운 LLDT v2 (부모 후보 다양성 + 자식 Hybrid 변수 선정)
-    class: aspt.lldt_v2:LLDTv2Model    # 노트북에서 조립한 코드 (scripts/build_lldt_v2.py). 기존 실행은 :resume 으로 건너뜀
-    params: {max_depth: 5, min_samples_leaf: 2, min_samples_split: 2, version: v2}
-    param_grid: {max_depth: [3, 5, 8], min_samples_leaf: [2, 5, 10]}
   # --- 참고 모델
   - name: sk_cart
     class: sk_cart
