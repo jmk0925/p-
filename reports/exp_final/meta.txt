@@ -1,5 +1,5 @@
 experiment: exp_final
-published_by: jmk0925
-published_at: 2026-12-08 21:03:04 +0900
-code_commit: 5544a89  (main 브랜치의 이 커밋 코드로 실행)
-note: 최종 비교 7종 Ablation
+published_by: unknown
+published_at: 2026-12-09 18:43:17 +0900
+code_commit: c7d63d1  (main 브랜치의 이 커밋 코드로 실행)
+note: 자동 실행(run_queue)
