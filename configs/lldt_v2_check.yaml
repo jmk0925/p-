@@ -1,0 +1,35 @@
+# LLDT v2 재현 확인: 고운 보고서(LLDT_Task2, 12/9)와 같은 조건(하이퍼파라미터 고정)으로 돌려
+# 보고서 수치와 같은지 본다. 같으면 src/aspt/lldt_v2.py 가 노트북 모델과 같다는 근거가 된다.
+experiment:
+  name: lldt_v2_check
+  db: results/lldt_v2_check.sqlite
+
+datasets: [secom, wine_quality, steel, seismic_bumps, hydraulic,
+           breast_cancer, ionosphere, sonar, qsar_biodeg, diabetic_retinopathy]
+
+models:
+  - {name: lldt_v1_nb, class: "aspt.lldt_v2:LLDTv2Model", params: {max_depth: 5, min_samples_leaf: 2, min_samples_split: 2, version: v1}}
+  - {name: lldt_v2,    class: "aspt.lldt_v2:LLDTv2Model", params: {max_depth: 5, min_samples_leaf: 2, min_samples_split: 2, version: v2}}
+
+validation:
+  strategy: stratified
+  folds: 5
+  seeds: [42, 123, 2026]
+  inner_val_size: 0.2
+  selection_metric: macro_f1
+  overrides:
+    secom: {strategy: forward}
+
+preprocessing:
+  impute: median
+  max_missing_rate: 0.5
+  drop_constant: true
+  add_indicator: false
+
+imbalance: [null]
+robustness: []
+
+monitoring:
+  peak_memory: false
+  node_logs: false
+  train_metrics: false
