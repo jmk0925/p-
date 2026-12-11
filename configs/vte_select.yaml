@@ -1,0 +1,133 @@
+# VTE 1단계: 변형 선정 (설계용 3종, 내부 검증만). 설계: docs/design/validated_top_exploration.md
+# 분석 계획: docs/ANALYSIS_PLAN.md 'VTE' 절. 네 변형 모두 깊이 3 × 최소 잎 3 = 9개 조합으로 CART와 탐색 예산이 같다.
+experiment:
+  name: vte_select
+  db: results/vte_select.sqlite
+datasets:
+- wine_quality
+- breast_cancer
+- secom
+models:
+- name: cart
+  class: aspt.spt:CART
+  params:
+    max_depth: 5
+    min_samples_leaf: 2
+    min_samples_split: 2
+  param_grid:
+    max_depth:
+    - 3
+    - 5
+    - 8
+    min_samples_leaf:
+    - 2
+    - 5
+    - 10
+- name: vte_d1_k5
+  class: aspt.vte:VTE
+  params:
+    max_depth: 5
+    min_samples_leaf: 2
+    min_samples_split: 2
+    d_top: 1
+    k: 5
+    p_top: 0.5
+    alpha: 0.8
+    delta: 0.0
+    val_size: 0.2
+  param_grid:
+    max_depth:
+    - 3
+    - 5
+    - 8
+    min_samples_leaf:
+    - 2
+    - 5
+    - 10
+- name: vte_d1_k10
+  class: aspt.vte:VTE
+  params:
+    max_depth: 5
+    min_samples_leaf: 2
+    min_samples_split: 2
+    d_top: 1
+    k: 10
+    p_top: 0.5
+    alpha: 0.8
+    delta: 0.0
+    val_size: 0.2
+  param_grid:
+    max_depth:
+    - 3
+    - 5
+    - 8
+    min_samples_leaf:
+    - 2
+    - 5
+    - 10
+- name: vte_d2_k5
+  class: aspt.vte:VTE
+  params:
+    max_depth: 5
+    min_samples_leaf: 2
+    min_samples_split: 2
+    d_top: 2
+    k: 5
+    p_top: 0.5
+    alpha: 0.8
+    delta: 0.0
+    val_size: 0.2
+  param_grid:
+    max_depth:
+    - 3
+    - 5
+    - 8
+    min_samples_leaf:
+    - 2
+    - 5
+    - 10
+- name: vte_d2_k10
+  class: aspt.vte:VTE
+  params:
+    max_depth: 5
+    min_samples_leaf: 2
+    min_samples_split: 2
+    d_top: 2
+    k: 10
+    p_top: 0.5
+    alpha: 0.8
+    delta: 0.0
+    val_size: 0.2
+  param_grid:
+    max_depth:
+    - 3
+    - 5
+    - 8
+    min_samples_leaf:
+    - 2
+    - 5
+    - 10
+validation:
+  strategy: stratified
+  folds: 5
+  seeds:
+  - 42
+  - 123
+  - 2026
+  inner_val_size: 0.2
+  selection_metric: macro_f1
+  overrides:
+    secom:
+      strategy: forward
+preprocessing:
+  impute: median
+  max_missing_rate: 0.5
+  drop_constant: true
+  add_indicator: false
+imbalance:
+- null
+robustness: []
+monitoring:
+  peak_memory: false
+  node_logs: false
+  train_metrics: true
