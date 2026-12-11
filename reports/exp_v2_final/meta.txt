@@ -1,4 +1,4 @@
 experiment: exp_v2_final
 published_by: yujin
-published_at: 2026-12-11 11:28:30 +0900
-code_commit: 9fb3712  (main 브랜치의 이 커밋 코드로 실행)
+published_at: 2026-12-11 11:36:13 +0900
+code_commit: 1ff3ae2  (main 브랜치의 이 커밋 코드로 실행)
