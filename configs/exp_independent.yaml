@@ -1,7 +1,7 @@
 # 독립 평가: OpenML-CC18 26종(팀원 Selective v2.5 STEP 6-1~6-2B 목록, 성능을 보지 않고 선정, 기존 10종과 겹치지 않음).
 # 분할: group_auto (같은 특성 벡터를 묶은 StratifiedGroupKFold, 중복이 없으면 StratifiedKFold), 5-fold × seed 3개.
 # 하이퍼파라미터: 최종 비교와 같은 탐색 조건(깊이·최소 잎(·p, γ)을 학습 fold 내부 검증으로 선택, 내부 검증도 그룹 단위).
-# 분석 계획: docs/ANALYSIS_PLAN.md '독립 평가' 절. 【팀 합의 후 실행】
+# 분석 계획: docs/ANALYSIS_PLAN.md '독립 평가' 절 (2026-12-11 팀 합의로 확정, 실행 전 고정).
 experiment:
   name: exp_independent
   db: results/exp_independent.sqlite
