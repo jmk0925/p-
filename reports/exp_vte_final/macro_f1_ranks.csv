@@ -1,0 +1,11 @@
+dataset,cart,topk_vte,vte
+breast_cancer,3.0,2.0,1.0
+diabetic_retinopathy,3.0,1.0,2.0
+hydraulic,2.0,1.0,3.0
+ionosphere,1.0,2.0,3.0
+qsar_biodeg,1.0,3.0,2.0
+secom,2.0,1.0,3.0
+seismic_bumps,3.0,2.0,1.0
+sonar,1.0,2.0,3.0
+steel,2.0,3.0,1.0
+wine_quality,3.0,2.0,1.0

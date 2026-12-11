@@ -12,6 +12,7 @@
 | [exp_reg_final](exp_reg_final/report.md) | yujin | 2026-12-11 12:04:12 +0900 | 1ff3ae2 | 자동 실행(run_queue) |
 | [exp_shrink_final](exp_shrink_final/report.md) | yujin | 2026-12-11 12:42:24 +0900 | 0acb7ba | 자동 실행(run_queue) |
 | [exp_v2_final](exp_v2_final/report.md) | yujin | 2026-12-11 11:36:13 +0900 | 1ff3ae2 |  |
+| [exp_vte_final](exp_vte_final/report.md) | yujin | 2026-12-11 15:32:18 +0900 | 4c9c3ff | 자동 실행(run_queue) |
 | [hydraulic_fix_check](hydraulic_fix_check/report.md) | yujin | 2026-12-11 12:22:45 +0900 | 0acb7ba | 자동 실행(run_queue) |
 | [secom_mmr_sensitivity](secom_mmr_sensitivity/report.md) | jmk0925 | 2026-12-04 19:37:48 +0900 | fbc2b1f | SECOM 결측률 기준 민감도 |
 | [stage1](stage1/report.md) | jmk0925 | 2026-12-02 21:50:27 +0900 | 1426eb5 | 공통 기준 반영 초기 실험 (서버) |

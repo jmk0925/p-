@@ -1,0 +1,5 @@
+experiment: exp_vte_final
+published_by: yujin
+published_at: 2026-12-11 15:32:18 +0900
+code_commit: 4c9c3ff  (main 브랜치의 이 커밋 코드로 실행)
+note: 자동 실행(run_queue)
