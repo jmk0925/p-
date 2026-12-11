@@ -35,7 +35,8 @@ MODELS = ["cart", "spt", "adaptive_spt", "selective_spt", "aspt"]
 LABEL = {"cart": "CART", "spt": "SPT", "adaptive_spt": "Adaptive v1",
          "selective_spt": "Selective", "aspt": "ASPT v1", "adaptive_v2": "Adaptive v2", "aspt_v2": "ASPT v2",
          "reg_cart": "정규화 CART", "reg_spt": "정규화 SPT", "reg_aspt_v2": "정규화 ASPT v2",
-         "shrink_cart": "축소 CART", "shrink_selective": "축소 Selective"}
+         "shrink_cart": "축소 CART", "shrink_selective": "축소 Selective",
+         "vte": "VTE (무작위)", "topk_vte": "Top-k VTE"}
 COLOR = {"same": "#c9c9c9", "differ": "#4c78a8", "random": "#e45756", "leaf": "#ffffff"}
 DESIGN = ["breast_cancer", "secom", "wine_quality"]
 
@@ -43,6 +44,7 @@ DESIGN = ["breast_cancer", "secom", "wine_quality"]
 # ---------------------------------------------------------------- 트리 펼치기
 def flatten(model):
     """전위 순회로 node_id를 다시 매겨(학습 때와 같은 순서) 경로별 노드 정보를 만든다."""
+    model = getattr(model, "model_", model)      # VTE 처럼 최종 트리를 감싼 모델
     logs = {lg["node_id"]: lg for lg in model.node_logs()}
     nodes, counter = {}, [0]
 
@@ -274,6 +276,44 @@ def fig_deterministic(df, plt, out):
     return g
 
 
+def fig_gallery(df, trees, plt, out, keys, models, max_depth=4):
+    """같은 fold에서 CART와 여러 모델의 실제 트리를 나란히 그린다. keys: [(dataset, seed, fold), ...]"""
+    from matplotlib.patches import Patch
+    val = yaml.safe_load(open(ROOT / "configs/exp_final.yaml"))["validation"]
+    cfg_pp = yaml.safe_load(open(ROOT / "configs/exp_final.yaml"))["preprocessing"]
+    paths = []
+    for i, (dsn, seed, fold) in enumerate(keys, 1):
+        ds = load_dataset(dsn)
+        strategy = val.get("overrides", {}).get(dsn, {}).get("strategy", val["strategy"])
+        tr, _ = get_folds(ds, strategy, val["folds"], int(seed))[int(fold)]
+        names = Preprocessor.from_config(cfg_pp).fit(ds.X.iloc[tr]).feature_names_
+        ms = ["cart"] + [m for m in models if (dsn, seed, fold, m) in trees]
+        ncol = 3
+        nrow = int(np.ceil(len(ms) / ncol))
+        fig, ax = plt.subplots(nrow, ncol, figsize=(7.2 * ncol, 4.3 * nrow), squeeze=False)
+        for a in ax.ravel():
+            a.axis("off")
+        for a, m in zip(ax.ravel(), ms):
+            r = df[(df.dataset == dsn) & (df.seed == seed) & (df.fold == fold) & (df.model == m)].iloc[0]
+            if m == "cart":
+                title = f"CART (깊이 {r.max_depth})   Macro-F1 {r.f1:.3f}"
+            else:
+                title = (f"{LABEL.get(m, m)} (깊이 {r.max_depth})   Macro-F1 {r.f1:.3f} "
+                         f"({r.f1_diff_vs_cart * 100:+.1f}%p), 예측 일치 {r.pred_agree_cart * 100:.0f}%")
+            draw_tree(a, trees[(dsn, seed, fold, m)], max_depth=max_depth, names=names, title=title)
+        fig.suptitle(f"{dsn}, seed {seed}, fold {fold}: 같은 학습 데이터로 만든 트리", fontsize=12)
+        fig.legend(handles=[Patch(fc=COLOR["same"], ec="#555", label="CART와 같은 분할"),
+                            Patch(fc=COLOR["differ"], ec="#555", label="탐욕적이지만 CART와 다른 분할"),
+                            Patch(fc=COLOR["random"], ec="#555", label="무작위 분할")],
+                   loc="lower center", ncol=3, frameon=False, fontsize=10)
+        fig.tight_layout(rect=(0, 0.04, 1, 0.96))
+        path = out / f"fig6_gallery_{i}_{dsn}.png"
+        fig.savefig(path, dpi=150)
+        plt.close(fig)
+        paths.append(path.name)
+    return paths
+
+
 def draw_tree(ax, nodes, max_depth=4, names=None, title=""):
     from matplotlib.patches import FancyBboxPatch
     pos, cnt = {}, [0]
@@ -360,6 +400,8 @@ def main():
     ap.add_argument("--models", default=",".join(MODELS), help="--db 에서 읽을 모델 (cart 포함)")
     ap.add_argument("--config", default=str(ROOT / "configs/exp_final.yaml"))
     ap.add_argument("--out", default=str(ROOT / "docs/analysis/tree_compare"))
+    ap.add_argument("--gallery", nargs="*", default=[], help="실제 트리를 나란히 그릴 fold: 'dataset:seed:fold'")
+    ap.add_argument("--gallery-models", default="adaptive_v2,aspt_v2,reg_cart,shrink_cart,shrink_selective")
     ap.add_argument("--use-cache", action="store_true", help="다시 학습하지 않고 지난 결과로 그림만 다시 그림")
     a = ap.parse_args()
     out = Path(a.out)
@@ -386,6 +428,9 @@ def main():
     p, q = fig_dataset(df, plt, out)
     ex = fig_examples(df, trees, plt, out) if "spt" in set(df.model) else []
     gdet = fig_deterministic(df, plt, out)
+    if a.gallery:
+        keys = [(g.split(":")[0], int(g.split(":")[1]), int(g.split(":")[2])) for g in a.gallery]
+        print("gallery:", fig_gallery(df, trees, plt, out, keys, a.gallery_models.split(",")))
     summ = df[df.model != "cart"].groupby("model").agg(
         n_internal=("n_internal", "mean"), n_random=("n_random", "mean"),
         no_random=("n_random", lambda s: (s == 0).mean()), share_same=("share_same", "mean"),
