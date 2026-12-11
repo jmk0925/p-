@@ -10,6 +10,7 @@
 | [exp3_robustness](exp3_robustness/report.md) | jmk0925 | 2026-12-08 21:22:23 +0900 | 62ff2cb | 자동 실행(run_queue) |
 | [exp_final](exp_final/report.md) | jmk0925 | 2026-12-09 18:51:53 +0900 | a0fdd86 | 자동 실행(run_queue) |
 | [exp_reg_final](exp_reg_final/report.md) | yujin | 2026-12-11 12:04:12 +0900 | 1ff3ae2 | 자동 실행(run_queue) |
+| [exp_shrink_final](exp_shrink_final/report.md) | yujin | 2026-12-11 12:42:24 +0900 | 0acb7ba | 자동 실행(run_queue) |
 | [exp_v2_final](exp_v2_final/report.md) | yujin | 2026-12-11 11:36:13 +0900 | 1ff3ae2 |  |
 | [hydraulic_fix_check](hydraulic_fix_check/report.md) | yujin | 2026-12-11 12:22:45 +0900 | 0acb7ba | 자동 실행(run_queue) |
 | [secom_mmr_sensitivity](secom_mmr_sensitivity/report.md) | jmk0925 | 2026-12-04 19:37:48 +0900 | fbc2b1f | SECOM 결측률 기준 민감도 |
