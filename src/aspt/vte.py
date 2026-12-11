@@ -173,3 +173,81 @@ class VTE:
         c["vte_val_gain"] = self.val_gain_
         c["vte_n_candidates"] = self.n_candidates_
         return c
+
+
+class TopKVTE(VTE):
+    """VTE의 Top-k 변형 (Blanc et al., NeurIPS 2023의 아이디어를 위쪽에만 적용).
+
+    깊이 < d_top 인 노드마다 이득 상위 k개 변수(변수별 최고 임계값)를 모두 후보로 두고, 그 조합(위쪽 구조)을 전부
+    만든다(d_top = 1이면 k개, 2이면 최대 k^3개). 각 구조 아래는 탐욕적으로 키우고, 검증 Macro-F1로 고르는 규칙은
+    VTE와 같다. 무작위성이 없어서 random_state 는 내부 분할에만 쓴다.
+    """
+
+    def _enumerate_tops(self, X, y, depth, path, helper):
+        if (depth >= self.d_top or depth >= self.max_depth or len(y) < self.min_samples_split
+                or len(y) < 2 * self.min_samples_leaf or len(np.unique(y)) == 1):
+            return [()]
+        cands = helper._get_candidates(X, y)
+        if not cands:
+            return [()]
+        best = sorted(((float(c["gains"].max()), f, float(c["thresholds"][int(np.argmax(c["gains"]))]))
+                       for f, c in cands.items()), key=lambda r: (-r[0], r[1]))[: self.k]
+        out = []
+        for _, f, t in best:
+            left = X[:, f] < t
+            for lt in self._enumerate_tops(X[left], y[left], depth + 1, path + "L", helper):
+                for rt in self._enumerate_tops(X[~left], y[~left], depth + 1, path + "R", helper):
+                    out.append(((path, f, t),) + lt + rt)
+        return out
+
+    def fit(self, X, y):
+        X = np.asarray(X, dtype=np.float64)
+        y = np.asarray(y, dtype=np.int64)
+        rng = np.random.default_rng(self.random_state)
+        self.classes_ = np.unique(y)
+        self.evals_ = 0
+        self.chosen_, self.val_gain_, self.n_candidates_ = "cart", 0.0, 0
+
+        split_seed = int(rng.integers(2**31 - 1))
+        counts = np.bincount(y)
+        stratify = y if counts[counts > 0].min() >= 2 else None
+        try:
+            fit_idx, val_idx = train_test_split(np.arange(len(y)), test_size=self.val_size,
+                                                random_state=split_seed, stratify=stratify)
+        except ValueError:
+            fit_idx = None
+        if fit_idx is not None and len(np.unique(y[fit_idx])) > 1:
+            Xf, yf, Xv, yv = X[fit_idx], y[fit_idx], X[val_idx], y[val_idx]
+            labels = np.unique(y)
+
+            def score(m):
+                return f1_score(yv, m.predict(Xv), labels=labels, average="macro", zero_division=0)
+
+            cart0 = CART(**self._tree_kw()).fit(Xf, yf)
+            self.evals_ += cart0.split_eval_count_
+            base = score(cart0)
+            helper = CART(**self._tree_kw())
+            helper.n_classes_, helper.split_eval_count_ = int(y.max()) + 1, 0
+            tops = self._enumerate_tops(Xf, yf, 0, "", helper)
+            self.evals_ += helper.split_eval_count_
+            seen = {top_structure(cart0.tree_, self.d_top)}
+            best, best_score = None, -np.inf
+            for top in tops:
+                m = FixedTopCART(**self._tree_kw(), fixed_top=top).fit(Xf, yf)
+                self.evals_ += m.split_eval_count_
+                sig = top_structure(m.tree_, self.d_top)
+                if sig in seen:
+                    continue
+                seen.add(sig)
+                self.n_candidates_ += 1
+                s = score(m)
+                if s > best_score:
+                    best, best_score = sig, s
+            if best is not None and best_score > base + self.delta:
+                self.chosen_, self.val_gain_ = "explored", float(best_score - base)
+                self.model_ = FixedTopCART(**self._tree_kw(), fixed_top=best).fit(X, y)
+                self.evals_ += self.model_.split_eval_count_
+                return self
+        self.model_ = CART(**self._tree_kw()).fit(X, y)
+        self.evals_ += self.model_.split_eval_count_
+        return self
