@@ -450,8 +450,10 @@ def exact_predictor_groups(X: np.ndarray) -> np.ndarray:
 def _openml(did: int) -> Callable[[], Dataset]:
     def load() -> Dataset:
         from sklearn.datasets import fetch_openml
-        b = fetch_openml(data_id=did, as_frame=True, parser="auto", data_home=str(RAW / "openml"))
-        X = b.data
+        # parser="liac-arff": openml 패키지(팀원 노트북)와 숫자 읽기가 같음(pandas parser는 일부 값이 미세하게 다름)
+        b = fetch_openml(data_id=did, as_frame=True, parser="liac-arff", data_home=str(RAW / "openml"))
+        ignore = [c for c in (b.details.get("ignore_attribute") or []) if c in b.data.columns]
+        X = b.data.drop(columns=ignore)  # OpenML 이 무시하라고 지정한 열 제외(팀원: include_ignore_attribute=False)
         if not all(pd.api.types.is_numeric_dtype(X[c]) for c in X.columns):
             raise ValueError(f"oml_{did}: 수치형이 아닌 특성이 있음")
         y_raw = pd.Series(b.target).reset_index(drop=True).astype(object)
