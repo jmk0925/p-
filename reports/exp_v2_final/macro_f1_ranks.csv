@@ -1,0 +1,11 @@
+dataset,adaptive_v2,aspt_v2,cart,spt
+breast_cancer,3.0,1.0,2.0,4.0
+diabetic_retinopathy,2.0,1.0,3.0,4.0
+hydraulic,3.0,4.0,1.0,2.0
+ionosphere,3.0,2.0,1.0,4.0
+qsar_biodeg,2.0,3.0,1.0,4.0
+secom,3.0,2.0,1.0,4.0
+seismic_bumps,3.0,4.0,2.0,1.0
+sonar,4.0,3.0,2.0,1.0
+steel,2.0,4.0,1.0,3.0
+wine_quality,1.0,3.0,4.0,2.0
