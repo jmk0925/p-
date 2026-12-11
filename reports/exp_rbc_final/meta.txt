@@ -1,5 +1,5 @@
 experiment: exp_rbc_final
 published_by: yujin
-published_at: 2026-12-11 16:27:41 +0900
-code_commit: 8caabe7  (main 브랜치의 이 커밋 코드로 실행)
+published_at: 2026-12-11 17:03:14 +0900
+code_commit: e521e04  (main 브랜치의 이 커밋 코드로 실행)
 note: 자동 실행(run_queue)
