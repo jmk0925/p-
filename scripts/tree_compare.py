@@ -32,8 +32,10 @@ from aspt_bench.runner import model_seed              # noqa: E402
 from aspt_bench.splits import get_folds               # noqa: E402
 
 MODELS = ["cart", "spt", "adaptive_spt", "selective_spt", "aspt"]
-LABEL = {"cart": "CART", "spt": "SPT", "adaptive_spt": "Adaptive SPT",
-         "selective_spt": "Selective SPT", "aspt": "ASPT"}
+LABEL = {"cart": "CART", "spt": "SPT", "adaptive_spt": "Adaptive v1",
+         "selective_spt": "Selective", "aspt": "ASPT v1", "adaptive_v2": "Adaptive v2", "aspt_v2": "ASPT v2",
+         "reg_cart": "정규화 CART", "reg_spt": "정규화 SPT", "reg_aspt_v2": "정규화 ASPT v2",
+         "shrink_cart": "축소 CART", "shrink_selective": "축소 Selective"}
 COLOR = {"same": "#c9c9c9", "differ": "#4c78a8", "random": "#e45756", "leaf": "#ffffff"}
 DESIGN = ["breast_cancer", "secom", "wine_quality"]
 
@@ -76,13 +78,24 @@ def classify(nodes, cart_nodes):
 
 
 # ---------------------------------------------------------------- 다시 학습
-def refit_all(db, cfg):
-    con = sqlite3.connect(db)
-    runs = pd.read_sql(
-        f"""select r.dataset, r.model, r.model_class, r.seed, r.fold, r.model_seed, r.params, m.value f1
-            from model_runs r join metrics m using(run_id)
-            where r.status='done' and m.scenario='clean' and m.split='test' and m.metric='macro_f1'
-              and r.model in ({",".join("'" + m + "'" for m in MODELS)})""", con)
+def load_runs(specs):
+    """specs: [(db 경로, 모델 이름), ...]. 같은 모델 이름이 여러 DB에 있으면 먼저 나온 DB를 쓴다."""
+    frames, seen = [], set()
+    for db, m in specs:
+        if m in seen:
+            continue
+        seen.add(m)
+        con = sqlite3.connect(db)
+        frames.append(pd.read_sql(
+            """select r.dataset, r.model, r.model_class, r.seed, r.fold, r.model_seed, r.params, m.value f1
+               from model_runs r join metrics m using(run_id)
+               where r.status='done' and m.scenario='clean' and m.split='test' and m.metric='macro_f1'
+                 and r.model=?""", con, params=(m,)))
+    return pd.concat(frames, ignore_index=True)
+
+
+def refit_all(specs, cfg):
+    runs = load_runs(specs)
     val = cfg["validation"]
     rows, trees = [], {}
     for name in sorted(runs.dataset.unique()):
@@ -109,6 +122,7 @@ def refit_all(db, cfg):
                     trees[(name, seed, fold, m)] = nodes
                     internal = [n for n in nodes.values() if not n["leaf"]]
                     rnd = [n["depth"] for n in internal if n["status"] == "random"]
+                    dif = [n["depth"] for n in internal if n["status"] in ("random", "differ")]
                     rows.append({
                         "dataset": name, "seed": seed, "fold": fold, "model": m,
                         "f1": f1, "f1_db": f1_db, "reproduced": bool(np.isclose(f1, f1_db, rtol=0, atol=1e-12)),
@@ -118,6 +132,7 @@ def refit_all(db, cfg):
                         "share_same": np.mean([n["status"] == "same" for n in internal]) if internal else np.nan,
                         "n_random": len(rnd),
                         "first_random_depth": min(rnd) if rnd else np.nan,
+                        "first_diff_depth": min(dif) if dif else np.nan,
                         "max_depth": json.loads(sub.loc[m].params).get("max_depth"),
                         "cart_max_depth": json.loads(sub.loc["cart"].params).get("max_depth"),
                     })
@@ -152,9 +167,10 @@ GROUP_ORDER = ["루트", "깊이 1", "깊이 2", "깊이 3 이상", "무작위 �
 
 
 def fig_depth(df, trees, plt, out):
-    rnd = [(m, n["depth"]) for (ds, s, f, m), nodes in trees.items() if m != "cart"
+    RM = set(random_models(df))
+    rnd = [(m, n["depth"]) for (ds, s, f, m), nodes in trees.items() if m in RM
            for n in nodes.values() if not n["leaf"] and n["status"] == "random"]
-    allint = [(m, n["depth"]) for (ds, s, f, m), nodes in trees.items() if m != "cart"
+    allint = [(m, n["depth"]) for (ds, s, f, m), nodes in trees.items() if m in RM
               for n in nodes.values() if not n["leaf"]]
     r = pd.DataFrame(rnd, columns=["model", "depth"])
     a = pd.DataFrame(allint, columns=["model", "depth"])
@@ -163,7 +179,7 @@ def fig_depth(df, trees, plt, out):
     share = (r.groupby("depth").size() / len(r)).reindex(depths).fillna(0)
     fig, ax = plt.subplots(1, 2, figsize=(11, 3.8))
     ax[0].bar(list(depths), share.values * 100, color=COLOR["random"])
-    ax[0].set_title("무작위 분할이 일어난 깊이 (무작위 모델 4종 합)")
+    ax[0].set_title(f"무작위 분할이 일어난 깊이 (무작위 모델 {len(RM)}종 합)")
     ax[0].set_xlabel("깊이 (0 = 루트)")
     ax[0].set_ylabel("전체 무작위 분할 중 비율 (%)")
     ax[1].plot(list(depths), rate.values * 100, marker="o", color=COLOR["random"])
@@ -177,8 +193,13 @@ def fig_depth(df, trees, plt, out):
     return share, rate
 
 
+def random_models(df):
+    g = df.groupby("model").n_random.sum()
+    return [m for m in g.index if g[m] > 0]
+
+
 def fig_location(df, plt, out):
-    x = df[df.model != "cart"].copy()
+    x = df[df.model.isin(random_models(df))].copy()
     x["group"] = x.first_random_depth.map(loc_group)
     g = x.groupby("group").agg(n=("f1_diff_vs_cart", "size"), mean=("f1_diff_vs_cart", "mean"),
                                worse=("f1_diff_vs_cart", lambda s: (s < 0).mean()),
@@ -209,10 +230,12 @@ def fig_dataset(df, plt, out):
     q = x.pivot_table(index="dataset", columns="model", values="pred_agree_cart", aggfunc="mean")[MODELS[1:]]
     order = p.mean(axis=1).sort_values().index
     p, q = p.loc[order], q.loc[order]
-    fig, ax = plt.subplots(1, 2, figsize=(11, 4.6), gridspec_kw={"wspace": 0.08})
+    w = max(11, 1.1 * p.shape[1] + 4)
+    fig, ax = plt.subplots(1, 2, figsize=(w, 4.8), gridspec_kw={"wspace": 0.08})
     for a, t, title in [(ax[0], p, "CART와 같은 분할 노드 비율"), (ax[1], q, "시험 예측이 CART와 같은 비율")]:
         im = a.imshow(t.values * 100, cmap="Blues", vmin=0, vmax=100, aspect="auto")
-        a.set_xticks(range(t.shape[1]), [LABEL[m] for m in t.columns], fontsize=8)
+        a.set_xticks(range(t.shape[1]), [LABEL.get(m, m) for m in t.columns], fontsize=8,
+                     rotation=40 if t.shape[1] > 5 else 0, ha="right" if t.shape[1] > 5 else "center")
         a.set_yticks(range(t.shape[0]), t.index if a is ax[0] else [""] * t.shape[0], fontsize=8)
         for i in range(t.shape[0]):
             for j in range(t.shape[1]):
@@ -224,6 +247,31 @@ def fig_dataset(df, plt, out):
     fig.savefig(out / "fig3_by_dataset.png", dpi=160, bbox_inches="tight")
     plt.close(fig)
     return p, q
+
+
+def fig_deterministic(df, plt, out):
+    det = [m for m in MODELS[1:] if m in set(df.model) and m not in set(random_models(df))]
+    if not det:
+        return None
+    x = df[df.model.isin(det)].copy()
+    x["group"] = x.first_diff_depth.map(lambda d: "CART와 같음" if np.isnan(d) else
+                                         {0: "루트", 1: "깊이 1", 2: "깊이 2"}.get(int(d), "깊이 3 이상"))
+    order = ["루트", "깊이 1", "깊이 2", "깊이 3 이상", "CART와 같음"]
+    g = x.groupby(["model", "group"]).agg(n=("f1_diff_vs_cart", "size"), mean=("f1_diff_vs_cart", "mean"),
+                                          better=("f1_diff_vs_cart", lambda s: (s > 0).mean()),
+                                          agree=("pred_agree_cart", "mean")).reset_index()
+    fig, ax = plt.subplots(1, len(det), figsize=(5.5 * len(det), 3.8), squeeze=False)
+    for a, m in zip(ax[0], det):
+        sub = g[g.model == m].set_index("group").reindex(order)
+        a.bar(range(5), sub["mean"].fillna(0).values * 100, color=["#4c78a8"] * 4 + ["#c9c9c9"])
+        a.axhline(0, color="#888", lw=0.8, ls="--")
+        a.set_xticks(range(5), [f"{k}\n(n={0 if np.isnan(v) else int(v)})" for k, v in zip(order, sub.n)], fontsize=8)
+        a.set_title(f"{LABEL.get(m, m)}: 처음 달라진 깊이별 성능 차이")
+        a.set_ylabel("같은 fold CART 대비 (%p)")
+    fig.tight_layout()
+    fig.savefig(out / "fig5_deterministic.png", dpi=160)
+    plt.close(fig)
+    return g
 
 
 def draw_tree(ax, nodes, max_depth=4, names=None, title=""):
@@ -304,8 +352,12 @@ def fig_examples(df, trees, plt, out):
 
 
 def main():
+    global MODELS
     ap = argparse.ArgumentParser()
-    ap.add_argument("--db", required=True)
+    ap.add_argument("--db", required=True, help="CART와 기본 모델을 읽을 DB")
+    ap.add_argument("--extra", nargs="*", default=[],
+                    help="추가 모델: 'DB경로:모델1,모델2' 형식 (예: results/exp_v2_final.sqlite:adaptive_v2,aspt_v2)")
+    ap.add_argument("--models", default=",".join(MODELS), help="--db 에서 읽을 모델 (cart 포함)")
     ap.add_argument("--config", default=str(ROOT / "configs/exp_final.yaml"))
     ap.add_argument("--out", default=str(ROOT / "docs/analysis/tree_compare"))
     ap.add_argument("--use-cache", action="store_true", help="다시 학습하지 않고 지난 결과로 그림만 다시 그림")
@@ -317,8 +369,14 @@ def main():
     cache = out / ".cache.pkl"
     if a.use_cache and cache.exists():
         df, trees = pickle.load(open(cache, "rb"))
+        MODELS = list(dict.fromkeys(["cart"] + list(df.model.unique())))
     else:
-        df, trees = refit_all(a.db, cfg)
+        specs = [(a.db, m) for m in a.models.split(",")]
+        for e in a.extra:
+            db, ms = e.rsplit(":", 1)
+            specs += [(db, m) for m in ms.split(",")]
+        MODELS = [m for _, m in specs]
+        df, trees = refit_all(specs, cfg)
         pickle.dump((df, trees), open(cache, "wb"))
     df.to_csv(out / "per_run.csv", index=False)
     print("재현:", int(df.reproduced.sum()), "/", len(df))
@@ -326,7 +384,8 @@ def main():
     share, rate = fig_depth(df, trees, plt, out)
     g = fig_location(df, plt, out)
     p, q = fig_dataset(df, plt, out)
-    ex = fig_examples(df, trees, plt, out)
+    ex = fig_examples(df, trees, plt, out) if "spt" in set(df.model) else []
+    gdet = fig_deterministic(df, plt, out)
     summ = df[df.model != "cart"].groupby("model").agg(
         n_internal=("n_internal", "mean"), n_random=("n_random", "mean"),
         no_random=("n_random", lambda s: (s == 0).mean()), share_same=("share_same", "mean"),
@@ -335,6 +394,11 @@ def main():
         "reproduced": [int(df.reproduced.sum()), len(df)],
         "random_depth_share": share.round(4).to_dict(), "random_rate_by_depth": rate.round(4).to_dict(),
         "by_location": g.round(4).reset_index().to_dict("records"),
+        "random_models": random_models(df),
+        "deterministic_by_first_diff": [] if gdet is None else gdet.round(4).to_dict("records"),
+        "loc_by_model": df[df.model.isin(random_models(df))].assign(
+            group=lambda d: d.first_random_depth.map(loc_group)).groupby(["model", "group"]).agg(
+            n=("f1_diff_vs_cart", "size"), mean=("f1_diff_vs_cart", "mean")).round(4).reset_index().to_dict("records"),
         "by_model": summ.round(4).reset_index().to_dict("records"),
         "examples": [{"dataset": r.dataset, "seed": int(r.seed), "fold": int(r.fold),
                       "f1_diff": round(float(r.f1_diff_vs_cart), 4), "agree": round(float(r.pred_agree_cart), 4)}
