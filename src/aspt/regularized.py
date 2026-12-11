@@ -14,7 +14,7 @@
 """
 import numpy as np
 
-from .spt import CART, SPT
+from .spt import CART, SPT, SelectiveSPT
 from .adaptive_v2 import AdaptiveSPTv2
 from .adaptive_v3 import QualityAdaptiveSPT
 
@@ -76,6 +76,7 @@ class RegularizedGainMixin:
             if len(positions) == 0:
                 continue
             thresholds = (values[positions - 1] + values[positions]) / 2
+            thresholds = np.where(thresholds <= values[positions - 1], values[positions], thresholds)  # spt.py 와 같은 수정
 
             one_hot = np.eye(self.n_classes_)[labels]
             cumulative = np.cumsum(one_hot, axis=0)
@@ -144,3 +145,50 @@ class RegularizedASPTv2(RegularizedGainMixin, QualityAdaptiveSPT):
                          random_state=random_state, top_ratio=top_ratio,
                          quality_mode=quality_mode, quality_alpha=quality_alpha)
         self._set_reg(reg_lambda, reg_alpha, reg_gamma)
+
+
+# ---------------------------------------------------------------------------
+# 팀원 Selective v2 B 의 정규화 이득 (Selective_v2_Research.ipynb, 보고서 식 그대로)
+#   G_B = G_gini × R,  R = (n_R/n)·n_L/(n_L+γ) + (n_L/n)·n_R/(n_R+γ)
+# γ = 0 이면 R = 1 이므로 기존 지니 이득과 같다. 자식 노드가 작을수록 이득이 줄어든다.
+# ---------------------------------------------------------------------------
+class ShrinkGainMixin:
+
+    def _set_shrink(self, shrink_gamma):
+        if not np.isfinite(shrink_gamma) or shrink_gamma < 0:
+            raise ValueError("shrink_gamma must be a finite non-negative number")
+        self.shrink_gamma = float(shrink_gamma)
+
+    def _get_candidates(self, X, y):
+        candidates = super()._get_candidates(X, y)
+        g = self.shrink_gamma
+        if g == 0:
+            return candidates
+        n = len(y)
+        for feature, c in candidates.items():
+            values = np.sort(X[:, feature])
+            n_left = np.searchsorted(values, c["thresholds"], side="left").astype(float)
+            n_right = n - n_left
+            R = (n_right / n) * n_left / (n_left + g) + (n_left / n) * n_right / (n_right + g)
+            c["gains"] = c["gains"] * R
+        return candidates
+
+
+class ShrinkCART(ShrinkGainMixin, CART):
+
+    def __init__(self, max_depth=5, min_samples_leaf=2, min_samples_split=2,
+                 shrink_gamma=0.0, random_state=None):
+        super().__init__(max_depth=max_depth, min_samples_leaf=min_samples_leaf,
+                         min_samples_split=min_samples_split, random_state=random_state)
+        self._set_shrink(shrink_gamma)
+
+
+class ShrinkSelectiveSPT(ShrinkGainMixin, SelectiveSPT):
+    """팀원 Selective v2 B: 축소 이득 + Selective 후보 제한(α)."""
+
+    def __init__(self, max_depth=5, min_samples_leaf=2, min_samples_split=2, p=0.2, alpha=0.8,
+                 shrink_gamma=0.0, random_state=None):
+        super().__init__(max_depth=max_depth, min_samples_leaf=min_samples_leaf,
+                         min_samples_split=min_samples_split, p=p, alpha=alpha,
+                         random_state=random_state)
+        self._set_shrink(shrink_gamma)

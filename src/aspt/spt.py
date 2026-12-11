@@ -143,6 +143,15 @@ class AdaptiveSPT:
                 values[positions - 1] + values[positions]
             ) / 2
 
+            # 인접한 두 값이 아주 가까우면 중간값이 반올림으로 왼쪽 값과 같아진다.
+            # 그러면 X < threshold 분할이 계산한 분할과 달라지므로 오른쪽 값을 쓴다
+            # (2026-12-11 수정, Hydraulic에서만 발생. 팀원 Selective v2 보고서에서 발견)
+            thresholds = np.where(
+                thresholds <= values[positions - 1],
+                values[positions],
+                thresholds
+            )
+
             # 클래스별 누적 표본 수
             one_hot = np.eye(self.n_classes_)[labels]
             cumulative = np.cumsum(one_hot, axis=0)

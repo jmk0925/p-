@@ -1,0 +1,228 @@
+# Hydraulic 임계값 수정(2026-12-11, spt.py) 영향 확인: 최종 비교·v2 최종 비교의 단일 트리를 Hydraulic에서 수정된 코드로 다시 돌린다.
+# exp_final / exp_v2_final 의 Hydraulic 결과(수정 전)와 run 단위로 비교한다. 나머지 9종은 해당 경우가 없어 결과가 같다(확인함).
+experiment:
+  name: hydraulic_fix_check
+  db: results/hydraulic_fix_check.sqlite
+datasets:
+- hydraulic
+models:
+- name: cart
+  class: aspt.spt:CART
+  params:
+    max_depth: 5
+    min_samples_leaf: 2
+    min_samples_split: 2
+  param_grid:
+    max_depth:
+    - 3
+    - 5
+    - 8
+    min_samples_leaf:
+    - 2
+    - 5
+    - 10
+- name: spt
+  class: aspt.spt:SPT
+  params:
+    max_depth: 5
+    min_samples_leaf: 2
+    min_samples_split: 2
+    p: 0.2
+  param_grid:
+    max_depth:
+    - 3
+    - 5
+    - 8
+    min_samples_leaf:
+    - 2
+    - 5
+    - 10
+    p:
+    - 0.1
+    - 0.2
+    - 0.3
+- name: adaptive_spt
+  class: aspt.spt:AdaptiveSPT
+  params:
+    max_depth: 5
+    min_samples_leaf: 2
+    min_samples_split: 2
+    p_max: 0.3
+    epsilon: 1.0e-06
+  param_grid:
+    max_depth:
+    - 3
+    - 5
+    - 8
+    min_samples_leaf:
+    - 2
+    - 5
+    - 10
+    p_max:
+    - 0.1
+    - 0.2
+    - 0.3
+- name: selective_spt
+  class: aspt.spt:SelectiveSPT
+  params:
+    max_depth: 5
+    min_samples_leaf: 2
+    min_samples_split: 2
+    p: 0.2
+    alpha: 0.8
+  param_grid:
+    max_depth:
+    - 3
+    - 5
+    - 8
+    min_samples_leaf:
+    - 2
+    - 5
+    - 10
+    p:
+    - 0.1
+    - 0.2
+    - 0.3
+- name: aspt
+  class: aspt.spt:ASPT
+  params:
+    max_depth: 5
+    min_samples_leaf: 2
+    min_samples_split: 2
+    p_max: 0.3
+    alpha: 0.8
+    epsilon: 1.0e-06
+  param_grid:
+    max_depth:
+    - 3
+    - 5
+    - 8
+    min_samples_leaf:
+    - 2
+    - 5
+    - 10
+    p_max:
+    - 0.1
+    - 0.2
+    - 0.3
+- name: lldt
+  class: aspt.spt:ASPT_LLDT
+  params:
+    max_depth: 5
+    min_samples_leaf: 2
+    min_samples_split: 2
+    p_max: 0.0
+    alpha: 0.8
+    epsilon: 1.0e-06
+    parent_k: 3
+    lldt_alpha: 1.0
+    gain_tol: 1.0e-12
+    use_lookahead: true
+    stop_zero_gain: false
+  param_grid:
+    max_depth:
+    - 3
+    - 5
+    - 8
+    min_samples_leaf:
+    - 2
+    - 5
+    - 10
+- name: aspt_lldt
+  class: aspt.spt:ASPT_LLDT
+  params:
+    max_depth: 5
+    min_samples_leaf: 2
+    min_samples_split: 2
+    p_max: 0.3
+    alpha: 0.8
+    epsilon: 1.0e-06
+    parent_k: 3
+    lldt_alpha: 1.0
+    gain_tol: 1.0e-12
+    use_lookahead: true
+    stop_zero_gain: false
+  param_grid:
+    max_depth:
+    - 3
+    - 5
+    - 8
+    min_samples_leaf:
+    - 2
+    - 5
+    - 10
+    p_max:
+    - 0.1
+    - 0.2
+    - 0.3
+- name: adaptive_v2
+  class: aspt.adaptive_v2:AdaptiveSPTv2
+  params:
+    max_depth: 5
+    min_samples_leaf: 2
+    min_samples_split: 2
+    p_max: 0.3
+    epsilon: 1.0e-06
+    method: cv_clip
+    top_ratio: 0.3
+  param_grid:
+    max_depth:
+    - 3
+    - 5
+    - 8
+    min_samples_leaf:
+    - 2
+    - 5
+    - 10
+    p_max:
+    - 0.1
+    - 0.2
+    - 0.3
+- name: aspt_v2
+  class: aspt.adaptive_v3:QualityAdaptiveSPT
+  params:
+    max_depth: 5
+    min_samples_leaf: 2
+    min_samples_split: 2
+    p_max: 0.3
+    epsilon: 1.0e-06
+    top_ratio: 0.3
+    quality_mode: threshold
+    quality_alpha: 0.7
+  param_grid:
+    max_depth:
+    - 3
+    - 5
+    - 8
+    min_samples_leaf:
+    - 2
+    - 5
+    - 10
+    p_max:
+    - 0.1
+    - 0.2
+    - 0.3
+validation:
+  strategy: stratified
+  folds: 5
+  seeds:
+  - 42
+  - 123
+  - 2026
+  inner_val_size: 0.2
+  selection_metric: macro_f1
+  overrides:
+    secom:
+      strategy: forward
+preprocessing:
+  impute: median
+  max_missing_rate: 0.5
+  drop_constant: true
+  add_indicator: false
+imbalance:
+- null
+robustness: []
+monitoring:
+  peak_memory: false
+  node_logs: false
+  train_metrics: true
