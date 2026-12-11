@@ -1,0 +1,2 @@
+model_a,model_b,n_datasets,a_higher,mean_diff,p_mean,a_lower_std,p_std_seed
+cart,rbc,10,2,-0.005472690798635327,0.009765625,5,0.8203125

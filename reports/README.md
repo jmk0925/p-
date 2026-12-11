@@ -9,6 +9,7 @@
 | [exp2_matched](exp2_matched/report.md) | jmk0925 | 2026-12-08 20:45:17 +0900 | 5544a89 | 실험 2 탐색량 통제 (Mac 실행, Hydraulic 기준 파일 적용, 성능 지표만 사용) |
 | [exp3_robustness](exp3_robustness/report.md) | jmk0925 | 2026-12-08 21:22:23 +0900 | 62ff2cb | 자동 실행(run_queue) |
 | [exp_final](exp_final/report.md) | jmk0925 | 2026-12-09 18:51:53 +0900 | a0fdd86 | 자동 실행(run_queue) |
+| [exp_rbc_final](exp_rbc_final/report.md) | yujin | 2026-12-11 16:27:41 +0900 | 8caabe7 | 자동 실행(run_queue) |
 | [exp_reg_final](exp_reg_final/report.md) | yujin | 2026-12-11 12:04:12 +0900 | 1ff3ae2 | 자동 실행(run_queue) |
 | [exp_shrink_final](exp_shrink_final/report.md) | yujin | 2026-12-11 12:42:24 +0900 | 0acb7ba | 자동 실행(run_queue) |
 | [exp_v2_final](exp_v2_final/report.md) | yujin | 2026-12-11 11:36:13 +0900 | 1ff3ae2 |  |
