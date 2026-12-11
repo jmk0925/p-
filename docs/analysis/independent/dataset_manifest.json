@@ -1,0 +1,318 @@
+{
+ "oml_11": {
+  "fingerprint": "0942338677f0074a791bc267117a9a47f067a36d623bf8055147e0d7fb11ed5d",
+  "description": "OpenML 11 (balance-scale, v1)",
+  "n": 625,
+  "p": 4,
+  "classes": [
+   "B",
+   "L",
+   "R"
+  ]
+ },
+ "oml_14": {
+  "fingerprint": "da733e9064e1b406286c1b92af8f5bb976c307394003cc3d652a631c6a033029",
+  "description": "OpenML 14 (mfeat-fourier, v1)",
+  "n": 2000,
+  "p": 76,
+  "classes": [
+   "1",
+   "10",
+   "2",
+   "3",
+   "4",
+   "5",
+   "6",
+   "7",
+   "8",
+   "9"
+  ]
+ },
+ "oml_28": {
+  "fingerprint": "0556eabfdaa76f0c220c676b05f9867a689f7ed5ea1543ad9405bf6245ba5b63",
+  "description": "OpenML 28 (optdigits, v1)",
+  "n": 5620,
+  "p": 64,
+  "classes": [
+   "0",
+   "1",
+   "2",
+   "3",
+   "4",
+   "5",
+   "6",
+   "7",
+   "8",
+   "9"
+  ]
+ },
+ "oml_32": {
+  "fingerprint": "a7f16c72708fdc5c2f294b4a2418a2af11c6c368ccf4fd1e48882b7ea8c4a4df",
+  "description": "OpenML 32 (pendigits, v1)",
+  "n": 10992,
+  "p": 16,
+  "classes": [
+   "0",
+   "1",
+   "2",
+   "3",
+   "4",
+   "5",
+   "6",
+   "7",
+   "8",
+   "9"
+  ]
+ },
+ "oml_37": {
+  "fingerprint": "7364ca3cfc7f93a4568841c772eb300b2a6fad65cd252f2cb20e40006808d4a2",
+  "description": "OpenML 37 (diabetes, v1)",
+  "n": 768,
+  "p": 8,
+  "classes": [
+   "tested_negative",
+   "tested_positive"
+  ]
+ },
+ "oml_44": {
+  "fingerprint": "271ca30efe6bcfbe48995583fc46ce77ae212035c0757202e0e064ea3a7d6516",
+  "description": "OpenML 44 (spambase, v1)",
+  "n": 4601,
+  "p": 57,
+  "classes": [
+   "0",
+   "1"
+  ]
+ },
+ "oml_54": {
+  "fingerprint": "84af5f2ea5da97e394f6e4b14b09ad9df643e386850dd951e4e1a8fb6decfebb",
+  "description": "OpenML 54 (vehicle, v1)",
+  "n": 846,
+  "p": 18,
+  "classes": [
+   "bus",
+   "opel",
+   "saab",
+   "van"
+  ]
+ },
+ "oml_182": {
+  "fingerprint": "5a4c6010e13e166f6e71cdb3bffa653ef41c6f871ec661afa332fa7c45563831",
+  "description": "OpenML 182 (satimage, v1)",
+  "n": 6430,
+  "p": 36,
+  "classes": [
+   "1.",
+   "2.",
+   "3.",
+   "4.",
+   "5.",
+   "7."
+  ]
+ },
+ "oml_458": {
+  "fingerprint": "013537a73aeb2931e469d00c39c04c936a65dc9e391c5028f0febc9ce6bcd754",
+  "description": "OpenML 458 (analcatdata_authorship, v1)",
+  "n": 841,
+  "p": 70,
+  "classes": [
+   "Austen",
+   "London",
+   "Milton",
+   "Shakespeare"
+  ]
+ },
+ "oml_1049": {
+  "fingerprint": "4af1a68e8868b0376e017bd21fe118377dc172286f08d78233c4610f07cae5f9",
+  "description": "OpenML 1049 (pc4, v1)",
+  "n": 1458,
+  "p": 37,
+  "classes": [
+   "FALSE",
+   "TRUE"
+  ]
+ },
+ "oml_1050": {
+  "fingerprint": "aeecffb681bbc0509afc2d33cbe0169c07b668f30af8ea69d4f44e5035d8ff28",
+  "description": "OpenML 1050 (pc3, v1)",
+  "n": 1563,
+  "p": 37,
+  "classes": [
+   "FALSE",
+   "TRUE"
+  ]
+ },
+ "oml_1053": {
+  "fingerprint": "d4a2ca77541db95aa60c000a55f9589cb5feb9adb3ab2c14bde4c524158f7163",
+  "description": "OpenML 1053 (jm1, v1)",
+  "n": 10885,
+  "p": 21,
+  "classes": [
+   "false",
+   "true"
+  ]
+ },
+ "oml_1063": {
+  "fingerprint": "a9a95f6229c49a34929c3ea64c9992addeed088e72eb026ba4b728958ce909d9",
+  "description": "OpenML 1063 (kc2, v1)",
+  "n": 522,
+  "p": 21,
+  "classes": [
+   "no",
+   "yes"
+  ]
+ },
+ "oml_1067": {
+  "fingerprint": "4f79be2797d6ced231cf44abee2451be2069bd53243ae2762015d9bbb53351c0",
+  "description": "OpenML 1067 (kc1, v1)",
+  "n": 2109,
+  "p": 21,
+  "classes": [
+   "false",
+   "true"
+  ]
+ },
+ "oml_1068": {
+  "fingerprint": "dd3a87ac9301152204a36a919c921062d35700b2c77b45ce41c43258e2b2f8d1",
+  "description": "OpenML 1068 (pc1, v1)",
+  "n": 1109,
+  "p": 21,
+  "classes": [
+   "false",
+   "true"
+  ]
+ },
+ "oml_1462": {
+  "fingerprint": "a1dc52fa47c783d6f8c74c4c1fe1d1aac16d5a573c9f4b5b01d7e416d6cbfd54",
+  "description": "OpenML 1462 (banknote-authentication, v1)",
+  "n": 1372,
+  "p": 4,
+  "classes": [
+   "1",
+   "2"
+  ]
+ },
+ "oml_1464": {
+  "fingerprint": "b4215e7206453d42f576de4a1c2312479bafd387ebced07a86b549bb1ba170df",
+  "description": "OpenML 1464 (blood-transfusion-service-center, v1)",
+  "n": 748,
+  "p": 4,
+  "classes": [
+   "1",
+   "2"
+  ]
+ },
+ "oml_1475": {
+  "fingerprint": "35f97e6f51bface72ee672bc4d8e41579ae30ea597562ca4a411fbdc06962ec0",
+  "description": "OpenML 1475 (first-order-theorem-proving, v1)",
+  "n": 6118,
+  "p": 51,
+  "classes": [
+   "1",
+   "2",
+   "3",
+   "4",
+   "5",
+   "6"
+  ]
+ },
+ "oml_1487": {
+  "fingerprint": "b615c704ee1cd7c3d00e74007bc1f0a0d5e5394c86628892c8f3347c903f2f8a",
+  "description": "OpenML 1487 (ozone-level-8hr, v1)",
+  "n": 2534,
+  "p": 72,
+  "classes": [
+   "1",
+   "2"
+  ]
+ },
+ "oml_1489": {
+  "fingerprint": "8689bce91ab2789cab88fd7547e457703cb0c6e3adffbbd75b972e3561d0c7a8",
+  "description": "OpenML 1489 (phoneme, v1)",
+  "n": 5404,
+  "p": 5,
+  "classes": [
+   "1",
+   "2"
+  ]
+ },
+ "oml_1497": {
+  "fingerprint": "9b118384cae662ee6d743178db78168ff7799283326cade796c6313b09ab06fc",
+  "description": "OpenML 1497 (wall-robot-navigation, v1)",
+  "n": 5456,
+  "p": 24,
+  "classes": [
+   "1",
+   "2",
+   "3",
+   "4"
+  ]
+ },
+ "oml_4538": {
+  "fingerprint": "eb46b132b6fd952a2721becb511be5ab2cae04a275cbef35ce8ec776751132d1",
+  "description": "OpenML 4538 (GesturePhaseSegmentationProcessed, v1)",
+  "n": 9873,
+  "p": 32,
+  "classes": [
+   "D",
+   "H",
+   "P",
+   "R",
+   "S"
+  ]
+ },
+ "oml_40499": {
+  "fingerprint": "f7076d2a2cfa715d58f85618dfc119138973f1625b8d72babc53304b7f760222",
+  "description": "OpenML 40499 (texture, v1)",
+  "n": 5500,
+  "p": 40,
+  "classes": [
+   "1",
+   "10",
+   "11",
+   "2",
+   "3",
+   "4",
+   "5",
+   "6",
+   "7",
+   "8",
+   "9"
+  ]
+ },
+ "oml_40983": {
+  "fingerprint": "81d947bde203d57f20effedf96ca21f5fc21ac36b14dcec4a8b3b9cf376d141e",
+  "description": "OpenML 40983 (wilt, v2)",
+  "n": 4839,
+  "p": 5,
+  "classes": [
+   "1",
+   "2"
+  ]
+ },
+ "oml_40984": {
+  "fingerprint": "311102227a99d3578009112cc9c9e0031be301227a1e9b40f7a698c73114a6a8",
+  "description": "OpenML 40984 (segment, v3)",
+  "n": 2310,
+  "p": 18,
+  "classes": [
+   "brickface",
+   "cement",
+   "foliage",
+   "grass",
+   "path",
+   "sky",
+   "window"
+  ]
+ },
+ "oml_40994": {
+  "fingerprint": "f13f9ced33c089044ef0316b874c9ad63fd3f198db6b8b99f04021f72e568266",
+  "description": "OpenML 40994 (climate-model-simulation-crashes, v4)",
+  "n": 540,
+  "p": 18,
+  "classes": [
+   "0",
+   "1"
+  ]
+ }
+}

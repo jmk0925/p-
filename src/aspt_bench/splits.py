@@ -13,7 +13,7 @@ strategy
 from __future__ import annotations
 
 import numpy as np
-from sklearn.model_selection import KFold, StratifiedKFold, TimeSeriesSplit, train_test_split
+from sklearn.model_selection import KFold, StratifiedKFold, StratifiedGroupKFold, TimeSeriesSplit, train_test_split
 
 from .datasets import DATA_ROOT, Dataset
 
@@ -26,6 +26,15 @@ def _make_folds(ds: Dataset, strategy: str, n_folds: int, seed: int) -> list[Fol
     if strategy == "stratified":
         skf = StratifiedKFold(n_splits=n_folds, shuffle=True, random_state=seed)
         return [(tr, te) for tr, te in skf.split(np.zeros(ds.n_samples), ds.y)]
+    if strategy == "group_auto":
+        # 같은 특성 벡터가 학습·시험에 동시에 들어가지 않게 묶는다. 중복이 없으면 stratified 와 같다
+        # (팀원 Selective v2.5 STEP 6-2B와 같은 규칙: StratifiedGroupKFold(shuffle, random_state=seed)).
+        g = ds.groups
+        if g is None or len(np.unique(g)) == ds.n_samples:
+            skf = StratifiedKFold(n_splits=n_folds, shuffle=True, random_state=seed)
+            return [(tr, te) for tr, te in skf.split(np.zeros(ds.n_samples), ds.y)]
+        sgkf = StratifiedGroupKFold(n_splits=n_folds, shuffle=True, random_state=seed)
+        return [(tr, te) for tr, te in sgkf.split(np.zeros(ds.n_samples), ds.y, groups=g)]
     if strategy == "official":
         if ds.official_split is None:
             raise ValueError(f"{ds.name}: 공식 분할이 없음")
@@ -66,7 +75,7 @@ def get_folds(ds: Dataset, strategy: str = "stratified", n_folds: int = 5, seed:
 
 
 def inner_split(y_train: np.ndarray, val_size: float = 0.2, seed: int = 0,
-                time_rank: np.ndarray | None = None) -> Fold:
+                time_rank: np.ndarray | None = None, groups: np.ndarray | None = None) -> Fold:
     """하이퍼파라미터 선택용 학습 fold 내부 검증 분할(위치 인덱스 반환).
 
     time_rank 가 주어지면(시간 순서 분할) 학습 fold 안에서도 시간 순서를 지킨다:
@@ -77,6 +86,12 @@ def inner_split(y_train: np.ndarray, val_size: float = 0.2, seed: int = 0,
         order = np.argsort(time_rank, kind="stable")
         n_val = max(1, int(round(len(idx) * val_size)))
         return np.sort(order[:-n_val]), np.sort(order[-n_val:])
+    if groups is not None and len(np.unique(groups)) < len(groups):
+        # 같은 특성 벡터가 학습·검증에 나뉘지 않게: StratifiedGroupKFold 의 첫 fold를 검증으로 씀
+        k = max(2, int(round(1 / val_size)))
+        sgkf = StratifiedGroupKFold(n_splits=k, shuffle=True, random_state=seed)
+        fit_idx, val_idx = next(sgkf.split(idx, y_train, groups=groups))
+        return np.sort(fit_idx), np.sort(val_idx)
     counts = np.bincount(y_train)
     stratify = y_train if counts[counts > 0].min() >= 2 else None
     fit_idx, val_idx = train_test_split(idx, test_size=val_size, random_state=seed, stratify=stratify)

@@ -105,12 +105,12 @@ def _predict(model, X: np.ndarray, K: int):
 
 
 def _select_params(spec: dict, X_train, y_train, ds, pp_cfg, sel_metric, val_size, seed, mseed,
-                   time_rank=None):
+                   time_rank=None, groups=None):
     """학습 fold 내부 검증 분할에서 param_grid 를 탐색한다. time_rank 가 있으면 시간 순서 내부 검증."""
     grid = spec.get("param_grid")
     if not grid:
         return dict(spec["params"]), None, []
-    fit_idx, val_idx = inner_split(y_train, val_size, seed, time_rank)
+    fit_idx, val_idx = inner_split(y_train, val_size, seed, time_rank, groups)
     Xf, Xv = X_train.iloc[fit_idx], X_train.iloc[val_idx]
     pp = Preprocessor.from_config(pp_cfg).fit(Xf)
     Af, Av = pp.transform(Xf), pp.transform(Xv)
@@ -126,14 +126,14 @@ def _select_params(spec: dict, X_train, y_train, ds, pp_cfg, sel_metric, val_siz
 
 
 def _tune_threshold(spec: dict, params: dict, X_train, y_train, ds, pp_cfg, metric, val_size, seed, mseed,
-                    time_rank=None) -> float:
+                    time_rank=None, groups=None) -> float:
     """이진 분류에서 불량(양성) 판정 임계값을 학습 fold 내부 검증으로 고른다. 시험 데이터는 쓰지 않는다.
 
     하이퍼파라미터 선택과 같은 내부 분할에서, 선택된 파라미터로 학습한 모델의 양성 확률에 대해
     metric 이 가장 높은 임계값을 고른다. 동점이면 기본값 0.5에 가장 가까운 값을 쓴다.
     """
     pos = ds.positive_class
-    fit_idx, val_idx = inner_split(y_train, val_size, seed, time_rank)
+    fit_idx, val_idx = inner_split(y_train, val_size, seed, time_rank, groups)
     Xf, Xv = X_train.iloc[fit_idx], X_train.iloc[val_idx]
     pp = Preprocessor.from_config(pp_cfg).fit(Xf)
     m = build_model(spec["class"], params, mseed).fit(pp.transform(Xf), y_train[fit_idx])
@@ -172,7 +172,7 @@ def run_single(store: Storage, exp_id: int, cfg: dict, ds, spec: dict, seed: int
             time_rank = rank[tr_idx]          # 시간 분할이면 내부 검증도 시간 순서 보존
         params, val_score, hp_results = _select_params(
             spec, X_tr, y_tr, ds, pp_cfg, val_cfg["selection_metric"], val_cfg["inner_val_size"], seed, mseed,
-            time_rank)
+            time_rank, None if ds.groups is None else ds.groups[tr_idx])
 
         stage = "preprocess"
         pp = Preprocessor.from_config(pp_cfg).fit(X_tr)
@@ -202,7 +202,8 @@ def run_single(store: Storage, exp_id: int, cfg: dict, ds, spec: dict, seed: int
             # 보조 분석: 내부 검증으로 고른 임계값을 적용한 결과를 'clean_thr' 로 따로 저장 (기본 결과는 그대로)
             stage = "threshold"
             t = _tune_threshold(spec, params, X_tr, y_tr, ds, pp_cfg, val_cfg["selection_metric"],
-                                val_cfg["inner_val_size"], seed, mseed, time_rank)
+                                val_cfg["inner_val_size"], seed, mseed, time_rank,
+                                None if ds.groups is None else ds.groups[tr_idx])
             pred_t = np.where(proba[:, pos] >= t, pos, 1 - pos)
             store.add_metrics(run_id, "clean_thr", "test",
                               {**compute_metrics(y_te, pred_t, proba, K, pos), "threshold": t})

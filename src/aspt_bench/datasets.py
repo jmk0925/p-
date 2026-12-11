@@ -43,6 +43,7 @@ class Dataset:
     feature_groups: dict[str, list[str]] = field(default_factory=dict)  # 센서 그룹 결손 실험용
     official_split: tuple[np.ndarray, np.ndarray] | None = None  # (train_idx, test_idx)
     order: np.ndarray | None = None  # 시간 순서(ordered 분할용)
+    groups: np.ndarray | None = None  # 같은 특성 벡터를 가진 행의 그룹(group_auto 분할용)
 
     @property
     def n_samples(self) -> int:
@@ -423,6 +424,52 @@ _REGISTRY: dict[str, Callable[[], Dataset]] = {
 }
 for _k in ("linear", "xor", "mixed", "imbalanced_xor", "noisy"):
     _REGISTRY[f"synth_{_k}"] = functools.partial(make_synthetic, _k)
+
+# ---------------------------------------------------------------------------
+# 독립 평가용 OpenML-CC18 26종 (팀원 Selective v2.5 STEP 6-1~6-2B와 같은 목록·같은 처리)
+#  - 성능을 보지 않고 고른 데이터셋. 수치형 특성만, 결측은 그대로 둠(전처리는 학습 fold에서).
+#  - 클래스는 원래 레이블을 문자열 정렬한 순서로 0..K-1 (팀원 노트북과 같음).
+#  - groups: 특성 벡터가 완전히 같은 행끼리 묶은 그룹(+0/−0, NaN 표현 정규화). 분할 'group_auto'에서 씀.
+#  - 이진 분류의 positive_class 는 소수 클래스 인덱스(FNR 등 보조 지표용. Macro-F1에는 영향 없음).
+# ---------------------------------------------------------------------------
+OPENML_IDS = [11, 14, 28, 32, 37, 44, 54, 182, 458, 1049, 1050, 1053, 1063,
+              1067, 1068, 1462, 1464, 1475, 1487, 1489, 1497, 4538, 40499, 40983, 40984, 40994]
+OPENML_DATASETS = [f"oml_{i}" for i in OPENML_IDS]
+
+
+def exact_predictor_groups(X: np.ndarray) -> np.ndarray:
+    """특성 벡터가 바이트 단위로 같은 행을 한 그룹으로 묶는다(팀원 노트북 STEP 6-2B와 같은 규칙)."""
+    X = np.array(X, dtype=np.float64, order="C", copy=True)
+    X[X == 0] = 0.0
+    X[np.isnan(X)] = np.nan
+    row = X.view(np.dtype((np.void, X.dtype.itemsize * X.shape[1]))).reshape(-1)
+    _, groups = np.unique(row, return_inverse=True)
+    return groups.astype(np.int64)
+
+
+def _openml(did: int) -> Callable[[], Dataset]:
+    def load() -> Dataset:
+        from sklearn.datasets import fetch_openml
+        b = fetch_openml(data_id=did, as_frame=True, parser="auto", data_home=str(RAW / "openml"))
+        X = b.data
+        if not all(pd.api.types.is_numeric_dtype(X[c]) for c in X.columns):
+            raise ValueError(f"oml_{did}: 수치형이 아닌 특성이 있음")
+        y_raw = pd.Series(b.target).reset_index(drop=True).astype(object)
+        classes = sorted(y_raw.unique().tolist(), key=lambda v: str(v))
+        y = y_raw.map({c: i for i, c in enumerate(classes)}).to_numpy(dtype=np.int64)
+        Xf = X.to_numpy(dtype=np.float64, na_value=np.nan)
+        counts = np.bincount(y)
+        pos = int(np.argmin(counts)) if len(classes) == 2 else None
+        return Dataset(
+            name=f"oml_{did}", X=pd.DataFrame(Xf, columns=_clean_names(X.columns)), y=y,
+            class_names=[str(c) for c in classes], positive_class=pos, domain="general",
+            description=f"OpenML {did} ({b.details.get('name')}, v{b.details.get('version')})",
+            groups=exact_predictor_groups(Xf))
+    return load
+
+
+for _i in OPENML_IDS:
+    _REGISTRY[f"oml_{_i}"] = _openml(_i)
 
 PLAN_DATASETS = ["secom", "wine_quality", "steel", "seismic_bumps", "hydraulic",
                  "breast_cancer", "ionosphere", "sonar", "qsar_biodeg", "diabetic_retinopathy"]
