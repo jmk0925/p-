@@ -35,9 +35,11 @@ VARIANTS = {
     "reg_sel": ("aspt.regularized:RegularizedCART", {"reg_lambda": [0.0, 1.0, 5.0]}),
     "shrink_g5": ("aspt.regularized:ShrinkCART", {"shrink_gamma": [5.0]}),
     "reg_l5": ("aspt.regularized:RegularizedCART", {"reg_lambda": [5.0]}),
+    "rbc_sel": ("aspt.rbc:RBCCARTTunable", {"gamma": [0.0, 1.0, 5.0]}),
 }
 LABEL = {"shrink_sel": "축소 CART (γ 선택)", "reg_sel": "정규화 CART (λ 선택)",
-         "shrink_g5": "축소 CART (γ = 5 고정)", "reg_l5": "정규화 CART (λ = 5 고정)"}
+         "shrink_g5": "축소 CART (γ = 5 고정)", "reg_l5": "정규화 CART (λ = 5 고정)",
+         "rbc_sel": "RBC-CART (γ 선택, η = 1)"}
 
 
 def main():
@@ -102,7 +104,7 @@ def main():
     R = pd.DataFrame(res)
     R.to_csv(out / "summary.csv", index=False)
     D.to_csv(out / "by_dataset.csv")
-    sel = {k: df[k + "_value"].value_counts().sort_index().to_dict() for k in ("shrink_sel", "reg_sel")}
+    sel = {k: df[k + "_value"].value_counts().sort_index().to_dict() for k in ("shrink_sel", "reg_sel", "rbc_sel")}
     json.dump({"cart_mean": {"평가 7종": float(D.loc[ev, "cart"].mean()), "10종": float(D["cart"].mean())},
                "selected_values": {k: {str(a): int(b) for a, b in v.items()} for k, v in sel.items()}},
               open(out / "summary.json", "w"), ensure_ascii=False, indent=1)

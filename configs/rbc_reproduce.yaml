@@ -1,0 +1,54 @@
+# RBC-CART 재현 확인: 팀원 보고서(STEP 5-4)와 같은 고정 조건(깊이 5, 최소 잎 2, 하이퍼파라미터 탐색 없음).
+experiment:
+  name: rbc_reproduce
+  db: results/rbc_reproduce.sqlite
+datasets:
+- secom
+- wine_quality
+- steel
+- seismic_bumps
+- hydraulic
+- breast_cancer
+- ionosphere
+- sonar
+- qsar_biodeg
+- diabetic_retinopathy
+models:
+- name: cart
+  class: aspt.spt:CART
+  params:
+    max_depth: 5
+    min_samples_leaf: 2
+    min_samples_split: 2
+- name: rbc_g5
+  class: aspt.rbc:RBCCARTTunable
+  params:
+    max_depth: 5
+    min_samples_leaf: 2
+    min_samples_split: 2
+    gamma: 5.0
+    eta: 1.0
+validation:
+  strategy: stratified
+  folds: 5
+  seeds:
+  - 42
+  - 123
+  - 2026
+  inner_val_size: 0.2
+  selection_metric: macro_f1
+  overrides:
+    secom:
+      strategy: forward
+preprocessing:
+  impute: median
+  max_missing_rate: 0.5
+  drop_constant: true
+  add_indicator: false
+imbalance:
+- null
+robustness: []
+monitoring:
+  peak_memory: false
+  node_logs: false
+  train_metrics: false
