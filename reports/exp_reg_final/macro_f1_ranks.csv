@@ -1,0 +1,11 @@
+dataset,cart,reg_aspt_v2,reg_cart,reg_spt
+breast_cancer,2.0,3.0,1.0,4.0
+diabetic_retinopathy,3.0,1.0,4.0,2.0
+hydraulic,2.0,4.0,3.0,1.0
+ionosphere,1.0,3.0,2.0,4.0
+qsar_biodeg,2.0,4.0,1.0,3.0
+secom,1.0,2.0,3.0,4.0
+seismic_bumps,3.0,1.0,2.0,4.0
+sonar,3.0,4.0,1.0,2.0
+steel,2.0,3.0,1.0,4.0
+wine_quality,4.0,3.0,1.0,2.0

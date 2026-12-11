@@ -1,0 +1,5 @@
+experiment: exp_reg_final
+published_by: yujin
+published_at: 2026-12-11 12:04:12 +0900
+code_commit: 1ff3ae2  (main 브랜치의 이 커밋 코드로 실행)
+note: 자동 실행(run_queue)
