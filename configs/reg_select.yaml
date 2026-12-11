@@ -1,0 +1,48 @@
+# 정규화 이득 1단계: 변형 선정 (설계용 3종, 내부 검증만). 분석 계획: docs/ANALYSIS_PLAN.md '정규화 이득' 절.
+# 세 변형 모두 깊이 3 × 최소 잎 3 × 정규화 3 = 27개 조합으로 탐색 예산이 같다. CART 는 참고용.
+experiment:
+  name: reg_select
+  db: results/reg_select.sqlite
+
+datasets: [wine_quality, breast_cancer, secom]
+
+models:
+  - name: cart
+    class: aspt.spt:CART
+    params: {max_depth: 5, min_samples_leaf: 2, min_samples_split: 2}
+    param_grid: {max_depth: [3, 5, 8], min_samples_leaf: [2, 5, 10]}
+  - name: reg_l2                     # λ (XGBoost lambda / LightGBM lambda_l2)
+    class: aspt.regularized:RegularizedCART
+    params: {max_depth: 5, min_samples_leaf: 2, min_samples_split: 2, reg_lambda: 1.0}
+    param_grid: {max_depth: [3, 5, 8], min_samples_leaf: [2, 5, 10], reg_lambda: [0.0, 1.0, 5.0]}
+  - name: reg_gamma                  # γ (XGBoost gamma / LightGBM min_gain_to_split)
+    class: aspt.regularized:RegularizedCART
+    params: {max_depth: 5, min_samples_leaf: 2, min_samples_split: 2, reg_gamma: 0.5}
+    param_grid: {max_depth: [3, 5, 8], min_samples_leaf: [2, 5, 10], reg_gamma: [0.0, 0.5, 2.0]}
+  - name: reg_l1                     # α (XGBoost alpha / LightGBM lambda_l1), λ = 1 고정 (XGBoost 기본값)
+    class: aspt.regularized:RegularizedCART
+    params: {max_depth: 5, min_samples_leaf: 2, min_samples_split: 2, reg_lambda: 1.0, reg_alpha: 1.0}
+    param_grid: {max_depth: [3, 5, 8], min_samples_leaf: [2, 5, 10], reg_alpha: [0.0, 1.0, 3.0]}
+
+validation:
+  strategy: stratified
+  folds: 5
+  seeds: [42, 123, 2026]
+  inner_val_size: 0.2
+  selection_metric: macro_f1
+  overrides:
+    secom: {strategy: forward}
+
+preprocessing:
+  impute: median
+  max_missing_rate: 0.5
+  drop_constant: true
+  add_indicator: false
+
+imbalance: [null]
+robustness: []
+
+monitoring:
+  peak_memory: false
+  node_logs: false
+  train_metrics: true
