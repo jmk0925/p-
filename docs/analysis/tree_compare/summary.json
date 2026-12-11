@@ -1,0 +1,122 @@
+{
+ "reproduced": [
+  750,
+  750
+ ],
+ "random_depth_share": {
+  "0": 0.0215,
+  "1": 0.0621,
+  "2": 0.1186,
+  "3": 0.1316,
+  "4": 0.1817,
+  "5": 0.1427,
+  "6": 0.1729,
+  "7": 0.169
+ },
+ "random_rate_by_depth": {
+  "0": 0.135,
+  "1": 0.1986,
+  "2": 0.2051,
+  "3": 0.1812,
+  "4": 0.1928,
+  "5": 0.1839,
+  "6": 0.1914,
+  "7": 0.1683
+ },
+ "by_location": [
+  {
+   "group": "루트",
+   "n": 81,
+   "mean": -0.0119,
+   "worse": 0.5802,
+   "agree": 0.8763,
+   "same": 0.0601
+  },
+  {
+   "group": "깊이 1",
+   "n": 152,
+   "mean": -0.0079,
+   "worse": 0.5526,
+   "agree": 0.8998,
+   "same": 0.2975
+  },
+  {
+   "group": "깊이 2",
+   "n": 169,
+   "mean": 0.0,
+   "worse": 0.4142,
+   "agree": 0.9351,
+   "same": 0.4788
+  },
+  {
+   "group": "깊이 3 이상",
+   "n": 141,
+   "mean": 0.0016,
+   "worse": 0.3546,
+   "agree": 0.95,
+   "same": 0.6524
+  },
+  {
+   "group": "무작위 분할 없음",
+   "n": 57,
+   "mean": -0.0012,
+   "worse": 0.0526,
+   "agree": 0.9915,
+   "same": 0.99
+  }
+ ],
+ "by_model": [
+  {
+   "model": "adaptive_spt",
+   "n_internal": 35.3333,
+   "n_random": 5.3733,
+   "no_random": 0.1133,
+   "share_same": 0.4733,
+   "agree": 0.9233,
+   "f1_diff": -0.0034
+  },
+  {
+   "model": "aspt",
+   "n_internal": 33.2533,
+   "n_random": 6.08,
+   "no_random": 0.1,
+   "share_same": 0.5069,
+   "agree": 0.9342,
+   "f1_diff": -0.0022
+  },
+  {
+   "model": "selective_spt",
+   "n_internal": 33.0333,
+   "n_random": 6.8067,
+   "no_random": 0.0867,
+   "share_same": 0.4664,
+   "agree": 0.9306,
+   "f1_diff": -0.0023
+  },
+  {
+   "model": "spt",
+   "n_internal": 34.14,
+   "n_random": 6.8733,
+   "no_random": 0.08,
+   "share_same": 0.4163,
+   "agree": 0.9203,
+   "f1_diff": -0.0054
+  }
+ ],
+ "examples": [
+  {
+   "dataset": "ionosphere",
+   "seed": 123,
+   "fold": 2,
+   "f1_diff": -0.0895,
+   "agree": 0.7714
+  },
+  {
+   "dataset": "secom",
+   "seed": 42,
+   "fold": 3,
+   "f1_diff": 0.0,
+   "agree": 1.0
+  }
+ ]
+}

@@ -8,3 +8,4 @@ __pycache__/
 .DS_Store
 .results_branch/
 .venv/
+docs/analysis/tree_compare/.cache.pkl
