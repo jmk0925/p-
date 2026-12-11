@@ -1,0 +1,52 @@
+# 정규화 이득 2단계: 10종 평가. 1단계(reg_select)에서 λ 변형 선정(설계 3종 검증: λ 0.7449, α 0.7450, 차이 ≤ 0.001 → 규칙상 λ).
+# 조건은 최종 비교(exp_final)와 같다. 분석 계획: docs/ANALYSIS_PLAN.md '정규화 이득' 절.
+# 주 비교: reg_cart vs cart (평가 7종). 보조: reg_spt vs spt, reg_aspt_v2 vs aspt_v2(exp_v2_final 인용), reg_cart vs spt.
+# 예산: reg_cart 27개(CART 9개). reg_spt, reg_aspt_v2 는 81개(확률 3 × λ 3)로 원 모델(27개)보다 크다 → 한계로 보고.
+experiment:
+  name: exp_reg_final
+  db: results/exp_reg_final.sqlite
+
+datasets: [secom, wine_quality, steel, seismic_bumps, hydraulic,
+           breast_cancer, ionosphere, sonar, qsar_biodeg, diabetic_retinopathy]
+
+models:
+  - name: cart
+    class: aspt.spt:CART
+    params: {max_depth: 5, min_samples_leaf: 2, min_samples_split: 2}
+    param_grid: {max_depth: [3, 5, 8], min_samples_leaf: [2, 5, 10]}
+  - name: reg_cart
+    class: aspt.regularized:RegularizedCART
+    params: {max_depth: 5, min_samples_leaf: 2, min_samples_split: 2, reg_lambda: 1.0}
+    param_grid: {max_depth: [3, 5, 8], min_samples_leaf: [2, 5, 10], reg_lambda: [0.0, 1.0, 5.0]}
+  - name: reg_spt
+    class: aspt.regularized:RegularizedSPT
+    params: {max_depth: 5, min_samples_leaf: 2, min_samples_split: 2, p: 0.2, reg_lambda: 1.0}
+    param_grid: {max_depth: [3, 5, 8], min_samples_leaf: [2, 5, 10], p: [0.1, 0.2, 0.3], reg_lambda: [0.0, 1.0, 5.0]}
+  - name: reg_aspt_v2
+    class: aspt.regularized:RegularizedASPTv2
+    params: {max_depth: 5, min_samples_leaf: 2, min_samples_split: 2, p_max: 0.3, epsilon: 1.0e-6,
+             top_ratio: 0.3, quality_mode: threshold, quality_alpha: 0.7, reg_lambda: 1.0}
+    param_grid: {max_depth: [3, 5, 8], min_samples_leaf: [2, 5, 10], p_max: [0.1, 0.2, 0.3], reg_lambda: [0.0, 1.0, 5.0]}
+
+validation:
+  strategy: stratified
+  folds: 5
+  seeds: [42, 123, 2026]
+  inner_val_size: 0.2
+  selection_metric: macro_f1
+  overrides:
+    secom: {strategy: forward}
+
+preprocessing:
+  impute: median
+  max_missing_rate: 0.5
+  drop_constant: true
+  add_indicator: false
+
+imbalance: [null]
+robustness: []
+
+monitoring:
+  peak_memory: true
+  node_logs: false
+  train_metrics: true
