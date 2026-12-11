@@ -48,15 +48,15 @@ WRAPPER = '''
 
 # ---------------------------------------------------------------------------
 # 공통 실험 환경용 래퍼 (scripts/build_rbc.py 가 추가). RBCCART 는 깊이 5·최소 잎 2가 고정이라,
-# 같은 알고리즘(HybridUncertaintyCART, η=1, β=0)을 깊이·최소 잎·γ 를 인자로 받아 만든다.
+# 같은 알고리즘(HybridUncertaintyCART)을 깊이·최소 잎·γ·η·β 를 인자로 받아 만든다(κ=0, smooth_a=8 은 팀원 값).
 # 기본값(깊이 5, 최소 잎 2, γ 5)에서는 RBCCART 와 같다.
 # ---------------------------------------------------------------------------
 class RBCCARTTunable(HybridUncertaintyCART):
 
-    def __init__(self, max_depth=5, min_samples_leaf=2, min_samples_split=2, gamma=5.0, eta=1.0,
+    def __init__(self, max_depth=5, min_samples_leaf=2, min_samples_split=2, gamma=5.0, eta=1.0, beta=0.0,
                  random_state=None):
         super().__init__(max_depth=max_depth, min_samples_leaf=min_samples_leaf,
-                         min_samples_split=min_samples_split, gamma=gamma, eta=eta, beta=0.0, kappa=0.0,
+                         min_samples_split=min_samples_split, gamma=gamma, eta=eta, beta=beta, kappa=0.0,
                          smooth_a=8.0, random_state=random_state)
 '''
 out = ROOT / "src" / "aspt" / "rbc.py"

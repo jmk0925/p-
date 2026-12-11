@@ -1,0 +1,157 @@
+# RBC 재선정 1단계: 팀원 STEP 5-4의 후보 6개를 다른 모델과 같은 규칙(설계 3종 내부 검증)으로 다시 고른다.
+# 모두 깊이 3 × 최소 잎 3 = 9개 조합(CART와 같은 예산). 분석 계획: docs/ANALYSIS_PLAN.md 'RBC 재선정' 절.
+experiment:
+  name: rbc_select
+  db: results/rbc_select.sqlite
+datasets:
+- wine_quality
+- breast_cancer
+- secom
+models:
+- name: cart
+  class: aspt.spt:CART
+  params:
+    max_depth: 5
+    min_samples_leaf: 2
+    min_samples_split: 2
+  param_grid:
+    max_depth:
+    - 3
+    - 5
+    - 8
+    min_samples_leaf:
+    - 2
+    - 5
+    - 10
+- name: rbc_g2
+  class: aspt.rbc:RBCCARTTunable
+  params:
+    max_depth: 5
+    min_samples_leaf: 2
+    min_samples_split: 2
+    gamma: 2.0
+    eta: 1.0
+    beta: 0.0
+  param_grid:
+    max_depth:
+    - 3
+    - 5
+    - 8
+    min_samples_leaf:
+    - 2
+    - 5
+    - 10
+- name: rbc_g5
+  class: aspt.rbc:RBCCARTTunable
+  params:
+    max_depth: 5
+    min_samples_leaf: 2
+    min_samples_split: 2
+    gamma: 5.0
+    eta: 1.0
+    beta: 0.0
+  param_grid:
+    max_depth:
+    - 3
+    - 5
+    - 8
+    min_samples_leaf:
+    - 2
+    - 5
+    - 10
+- name: rbc_g5_half
+  class: aspt.rbc:RBCCARTTunable
+  params:
+    max_depth: 5
+    min_samples_leaf: 2
+    min_samples_split: 2
+    gamma: 5.0
+    eta: 0.5
+    beta: 0.0
+  param_grid:
+    max_depth:
+    - 3
+    - 5
+    - 8
+    min_samples_leaf:
+    - 2
+    - 5
+    - 10
+- name: rup_g2_b05
+  class: aspt.rbc:RBCCARTTunable
+  params:
+    max_depth: 5
+    min_samples_leaf: 2
+    min_samples_split: 2
+    gamma: 2.0
+    eta: 1.0
+    beta: 0.5
+  param_grid:
+    max_depth:
+    - 3
+    - 5
+    - 8
+    min_samples_leaf:
+    - 2
+    - 5
+    - 10
+- name: rup_g5_b05
+  class: aspt.rbc:RBCCARTTunable
+  params:
+    max_depth: 5
+    min_samples_leaf: 2
+    min_samples_split: 2
+    gamma: 5.0
+    eta: 1.0
+    beta: 0.5
+  param_grid:
+    max_depth:
+    - 3
+    - 5
+    - 8
+    min_samples_leaf:
+    - 2
+    - 5
+    - 10
+- name: rup_g5_half_b05
+  class: aspt.rbc:RBCCARTTunable
+  params:
+    max_depth: 5
+    min_samples_leaf: 2
+    min_samples_split: 2
+    gamma: 5.0
+    eta: 0.5
+    beta: 0.5
+  param_grid:
+    max_depth:
+    - 3
+    - 5
+    - 8
+    min_samples_leaf:
+    - 2
+    - 5
+    - 10
+validation:
+  strategy: stratified
+  folds: 5
+  seeds:
+  - 42
+  - 123
+  - 2026
+  inner_val_size: 0.2
+  selection_metric: macro_f1
+  overrides:
+    secom:
+      strategy: forward
+preprocessing:
+  impute: median
+  max_missing_rate: 0.5
+  drop_constant: true
+  add_indicator: false
+imbalance:
+- null
+robustness: []
+monitoring:
+  peak_memory: false
+  node_logs: false
+  train_metrics: true
