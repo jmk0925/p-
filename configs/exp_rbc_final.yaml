@@ -1,6 +1,8 @@
 # RBC-CART(팀원 Selective v2.5)를 최종 비교와 같은 조건(깊이·최소 잎·γ 내부 검증 선택)으로 평가한다.
 # γ=0 이면 편향 보정만(BC-CART). 축소 CART·CART 는 exp_shrink_final / exp_final 과 같은 분할·seed라 인용한다(CART 는 재현 확인용으로 다시 돌림).
 # 분석 계획: docs/ANALYSIS_PLAN.md 'RBC-CART' 절.
+# rbc_g5: 재선정 1단계(설계 3종 내부 검증)에서 고른 RBC_G5(γ 5, η 1, β 0)를 고정하고 깊이·최소 잎만 탐색 → 평가 7종 주 비교.
+# rbc: γ 까지 탐색하는 보조 버전.
 experiment:
   name: exp_rbc_final
   db: results/exp_rbc_final.sqlite
@@ -22,6 +24,24 @@ models:
     max_depth: 5
     min_samples_leaf: 2
     min_samples_split: 2
+  param_grid:
+    max_depth:
+    - 3
+    - 5
+    - 8
+    min_samples_leaf:
+    - 2
+    - 5
+    - 10
+- name: rbc_g5
+  class: aspt.rbc:RBCCARTTunable
+  params:
+    max_depth: 5
+    min_samples_leaf: 2
+    min_samples_split: 2
+    gamma: 5.0
+    eta: 1.0
+    beta: 0.0
   param_grid:
     max_depth:
     - 3
