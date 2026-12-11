@@ -1,0 +1,114 @@
+{
+ "reproduced": [
+  450,
+  450
+ ],
+ "random_depth_share": {},
+ "random_rate_by_depth": {},
+ "by_location": [],
+ "random_models": [],
+ "deterministic_by_first_diff": [
+  {
+   "model": "topk_vte",
+   "group": "CART와 같음",
+   "n": 7,
+   "mean": -0.0074,
+   "better": 0.0,
+   "agree": 0.9841
+  },
+  {
+   "model": "topk_vte",
+   "group": "깊이 1",
+   "n": 30,
+   "mean": 0.007,
+   "better": 0.5333,
+   "agree": 0.918
+  },
+  {
+   "model": "topk_vte",
+   "group": "깊이 2",
+   "n": 2,
+   "mean": 0.0007,
+   "better": 0.5,
+   "agree": 0.8556
+  },
+  {
+   "model": "topk_vte",
+   "group": "깊이 3 이상",
+   "n": 2,
+   "mean": -0.027,
+   "better": 0.0,
+   "agree": 0.9524
+  },
+  {
+   "model": "topk_vte",
+   "group": "루트",
+   "n": 109,
+   "mean": 0.0007,
+   "better": 0.4862,
+   "agree": 0.8811
+  },
+  {
+   "model": "vte",
+   "group": "CART와 같음",
+   "n": 20,
+   "mean": 0.0019,
+   "better": 0.1,
+   "agree": 0.9903
+  },
+  {
+   "model": "vte",
+   "group": "깊이 1",
+   "n": 21,
+   "mean": 0.0012,
+   "better": 0.6667,
+   "agree": 0.9305
+  },
+  {
+   "model": "vte",
+   "group": "깊이 2",
+   "n": 11,
+   "mean": -0.0094,
+   "better": 0.4545,
+   "agree": 0.9274
+  },
+  {
+   "model": "vte",
+   "group": "깊이 3 이상",
+   "n": 8,
+   "mean": 0.008,
+   "better": 0.375,
+   "agree": 0.9187
+  },
+  {
+   "model": "vte",
+   "group": "루트",
+   "n": 90,
+   "mean": -0.0046,
+   "better": 0.4444,
+   "agree": 0.8806
+  }
+ ],
+ "loc_by_model": [],
+ "by_model": [
+  {
+   "model": "topk_vte",
+   "n_internal": 28.3533,
+   "n_random": 0.0,
+   "no_random": 1.0,
+   "share_same": 0.2089,
+   "agree": 0.8939,
+   "f1_diff": 0.0012
+  },
+  {
+   "model": "vte",
+   "n_internal": 31.1467,
+   "n_random": 0.0,
+   "no_random": 1.0,
+   "share_same": 0.3305,
+   "agree": 0.9077,
+   "f1_diff": -0.0026
+  }
+ ],
+ "examples": []
+}

@@ -423,8 +423,11 @@ def main():
     df.to_csv(out / "per_run.csv", index=False)
     print("재현:", int(df.reproduced.sum()), "/", len(df))
     plt = setup_plot()
-    share, rate = fig_depth(df, trees, plt, out)
-    g = fig_location(df, plt, out)
+    if random_models(df):
+        share, rate = fig_depth(df, trees, plt, out)
+        g = fig_location(df, plt, out)
+    else:
+        share, rate, g = pd.Series(dtype=float), pd.Series(dtype=float), pd.DataFrame()
     p, q = fig_dataset(df, plt, out)
     ex = fig_examples(df, trees, plt, out) if "spt" in set(df.model) else []
     gdet = fig_deterministic(df, plt, out)
@@ -438,7 +441,7 @@ def main():
     json.dump({
         "reproduced": [int(df.reproduced.sum()), len(df)],
         "random_depth_share": share.round(4).to_dict(), "random_rate_by_depth": rate.round(4).to_dict(),
-        "by_location": g.round(4).reset_index().to_dict("records"),
+        "by_location": g.round(4).reset_index().to_dict("records") if len(g) else [],
         "random_models": random_models(df),
         "deterministic_by_first_diff": [] if gdet is None else gdet.round(4).to_dict("records"),
         "loc_by_model": df[df.model.isin(random_models(df))].assign(

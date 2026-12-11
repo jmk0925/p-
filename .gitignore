@@ -10,3 +10,4 @@ __pycache__/
 .venv/
 docs/analysis/tree_compare/.cache.pkl
 docs/analysis/tree_compare_latest/.cache.pkl
+docs/analysis/tree_compare_vte/.cache.pkl
